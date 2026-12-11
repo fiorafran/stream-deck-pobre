@@ -11,7 +11,7 @@ Convierte un móvil Android en una **estación de mando** para tu PC Windows: St
 
 ## Funciones
 
-- **Monitorización**: CPU (por núcleo, MHz), GPU, RAM, discos, red, procesos, temperaturas, voltajes, ventiladores y potencia (con LibreHardwareMonitor), y FPS / 1 % low (con PresentMon). Historial de 10 min a 1 s y de 2 h a 10 s.
+- **Monitorización**: CPU (por núcleo, MHz), GPU, RAM, discos, red, procesos, temperaturas, voltajes, ventiladores, potencia y salud SMART de los SSD (con LibreHardwareMonitor), y FPS / 1 % low / tiempo de fotograma de cualquier juego, leídos de las trazas de Windows sin instalar nada. Historial de 10 min a 1 s y de 2 h a 10 s.
 - **Diagnóstico**: reglas térmicas, de *throttling*, de voltajes ATX y de ventiladores parados; anomalías EWMA; fugas de memoria; subidas de datos en reposo; puertos nuevos a la escucha; causas de caídas de FPS; puntuación de salud y recomendaciones con un botón para aplicarlas.
 - **Deck**: botones configurables por perfil (gaming, trabajo, streaming, trading), multimedia, volumen, atajos, macros, RGB (OpenRGB), ventiladores (FanControl), planes de energía, bloqueo, apagado y reinicio (con confirmación firmada).
 - **Lanzador**: Steam (con carátulas), Epic y Menú Inicio.
@@ -32,7 +32,7 @@ Detalles en [docs/SEGURIDAD.md](docs/SEGURIDAD.md) y [docs/ARQUITECTURA.md](docs
 2. Haz **doble clic en `instalar.cmd`**. El instalador:
    - instala Node.js LTS con `winget` si no lo tienes,
    - instala las dependencias del agente (sin ejecutar scripts de terceros),
-   - te pregunta si quieres abrir el firewall **sólo para tu red local**, instalar **LibreHardwareMonitor** (sensores) y **arrancar al iniciar sesión**,
+   - te pregunta si quieres abrir el firewall **sólo para tu red local**, instalar **LibreHardwareMonitor** (sensores), activar el **contador de FPS** y **arrancar al iniciar sesión**,
    - arranca el agente con el emparejamiento abierto.
 3. En el móvil, abre la dirección que muestra la consola, instala la CA y escanea el QR (o escribe el PIN). Detalles en [docs/INSTALACION.md](docs/INSTALACION.md).
 

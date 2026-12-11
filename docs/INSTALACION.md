@@ -103,7 +103,7 @@ La PWA prueba primero USB, luego las direcciones conocidas y por último busca e
 | Para | Instala | Notas |
 |---|---|---|
 | Temperaturas, voltajes, ventiladores, potencia | **LibreHardwareMonitor** | Ver el apartado 3.1. Sin él se ven carga, frecuencias, RAM, discos, red y GPU. |
-| FPS, 1 % low y frametime | **Intel PresentMon** (consola) | Copia `PresentMon*.exe` en `agent\tools\`. Necesita que el agente se ejecute como administrador. Si no, los FPS quedan desactivados. |
+| FPS, 1 % low y frametime | **Nada** (lo trae Windows) | Ver el apartado 3.2. Una sola vez: `node src/cli.js fps-setup`. |
 | RGB | **OpenRGB** | Activa *SDK Server* (127.0.0.1:6742). Los perfiles se guardan en OpenRGB y se cargan desde el móvil. |
 | Perfiles de ventiladores | **FanControl** | Guarda configuraciones como `silencio.json` / `gaming.json` y ajusta `fanProfiles` en `%LOCALAPPDATA%\BrepoDeck\config.json`. |
 | Calendario | Enlace **ICS** privado (Google, Outlook, Nextcloud…) | `node src/cli.js ics-add`. La URL se guarda cifrada con DPAPI. |
@@ -125,6 +125,25 @@ Desde la versión 0.9.5, LHM ya no publica WMI: el agente lee `http://127.0.0.1:
 
 Los datos de tiempo (Open-Meteo), cripto (CoinGecko) y bolsa (Yahoo Finance) no requieren registro ni claves. Las coordenadas se redondean a ~1 km antes de consultarse.
 
+### 3.2 Contador de FPS
+
+BrepoDeck lee los FPS de cualquier juego (DirectX 9 a 12, Vulkan y OpenGL; en ventana, sin bordes o pantalla
+completa) de las **trazas de rendimiento de Windows**, la misma fuente que usan PresentMon o la barra de juego.
+No descarga ni instala nada.
+
+Windows sólo deja leer esas trazas a los administradores y al grupo local **«Usuarios del registro de
+rendimiento»**. Para no ejecutar el agente como administrador:
+
+1. `node src/cli.js fps-setup` (el instalador también lo ofrece). Acepta el aviso de Windows: añade tu usuario a ese grupo.
+2. **Cierra sesión en Windows y vuelve a entrar** (o reinicia). Los grupos se aplican al iniciar sesión.
+3. Abre un juego: el widget **FPS** muestra el juego en primer plano con FPS, 1 % low y tiempo de fotograma.
+
+El grupo sólo concede leer contadores y trazas de rendimiento; no da permisos de administrador. Para quitarlo:
+`node src/cli.js fps-setup --undo`.
+
+Sin ese permiso, con una GPU AMD y LibreHardwareMonitor, se usa como respaldo el sensor de FPS del driver
+(sólo juegos a pantalla completa, sin 1 % low).
+
 ## 4. Macros
 
 Las macros se editan **sólo en el PC**, en `%LOCALAPPDATA%\BrepoDeck\macros.json` (se crea un ejemplo). Cada paso es uno de estos tipos: `keys` (combinación de teclas), `text`, `delay` (ms), `media`, `launch` (ID del lanzador) o una acción de la lista blanca con sus `params`. El agente valida el archivo al cargarlo y rechaza pasos desconocidos. Desde el móvil sólo se pueden **ejecutar**.
@@ -141,6 +160,7 @@ Las macros se editan **sólo en el PC**, en `%LOCALAPPDATA%\BrepoDeck\macros.jso
 | Síntoma | Solución |
 |---|---|
 | El móvil no encuentra el PC | Misma red, perfil *Privado*, regla de cortafuegos, o usa USB. |
+| FPS «falta permiso (fps-setup)» o «no disponible» | Ejecuta `node src/cli.js fps-setup` y **vuelve a iniciar sesión en Windows**. Si ya lo hiciste y sigue igual, reinicia el agente. «Sin juego en primer plano» es normal fuera de un juego: se muestran los FPS de la ventana activa. |
 | «Conexión no privada» | Falta la CA en el móvil, se instaló como **Wi-Fi** en vez de *VPN y aplicaciones* (apartado 2.1), o cambiaste de PC (`reset-pki` crea otra CA y hay que reinstalarla). |
 | «BrepoDeck se detuvo» al abrir la app instalada | Android 8.x: ver el apartado 2.2, paso 4. |
 | Venía de NexoDeck | El agente migra solo `%LOCALAPPDATA%\NexoDeck` a `BrepoDeck` (con el agente cerrado) y el móvil conserva el emparejamiento. La CA instalada en el móvil sigue llamándose «NexoDeck Local CA» y es válida. Para renombrar la tarea de LibreHardwareMonitor, repite `node src/cli.js lhm-setup`. |

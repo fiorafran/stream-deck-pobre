@@ -63,9 +63,9 @@ export const WIDGETS = {
     render: () => `${head('fps', 'FPS', '<span data-f="app"></span>')}<div class="w-body" style="flex-direction:column;align-items:flex-start;gap:2px"><div class="big num" data-f="fps">–</div><div class="muted num" style="font-size:12px" data-f="low"></div></div><canvas class="spark" data-f="spark"></canvas>`,
     update(el, s) {
       const f = s.fps;
-      $('[data-f=app]', el).textContent = f?.app ?? (s.sources?.fps ? 'sin juego' : 'PresentMon no activo');
+      $('[data-f=app]', el).textContent = f?.app ?? (s.sources?.fps ? 'sin juego en primer plano' : s.sources?.fpsReason === 'access' ? 'falta permiso (fps-setup)' : 'no disponible');
       $('[data-f=fps]', el).innerHTML = f ? `${f.fps}<small>fps</small>` : '–';
-      $('[data-f=low]', el).textContent = f ? `1% low ${f.low1 ?? '–'} · ${f.frametime} ms` : '';
+      $('[data-f=low]', el).textContent = f ? (f.source === 'amd' ? `${f.frametime} ms · driver AMD` : `1% low ${f.low1 ?? '–'} · ${f.frametime} ms`) : '';
       sparkline($('[data-f=spark]', el), hist.fps, { min: 0 });
     },
   },
@@ -117,6 +117,22 @@ export const WIDGETS = {
     render: () => `${head('disk', 'Almacenamiento')}<div class="rows" data-f="rows"></div>`,
     update(el, s) {
       $('[data-f=rows]', el).innerHTML = s.storage.slice(0, 4).map((d) => html`<div class="row"><span class="n">${d.name} ${d.label ?? ''} · ${rate(d.read + d.write)}</span><b class="num ${levelClass(d.pct, 85, 95)}">${bytes(d.free, 0)} libres</b><div class="bar ${levelClass(d.pct, 85, 95)}"><i style="width:${d.pct}%"></i></div></div>`).join('');
+    },
+  },
+  diskhealth: {
+    icon: 'disk', title: 'Salud de discos', size: 2,
+    render: () => `${head('disk', 'Salud de discos', 'SMART')}<div class="rows" data-f="rows"></div>`,
+    update(el, s) {
+      const d = s.disks ?? [];
+      if (!d.length) { $('[data-f=rows]', el).innerHTML = `<div class="muted" style="font-size:12px">${s.sources?.lhm ? 'Sin datos SMART' : 'Requiere LibreHardwareMonitor'}</div>`; return; }
+      // Una línea por unidad, la más gastada primero (las que no informan de vida, al final).
+      const sorted = [...d].sort((a, b) => (a.life ?? 101) - (b.life ?? 101));
+      $('[data-f=rows]', el).innerHTML = sorted.slice(0, 4).map((x) => {
+        const info = [x.kind.toUpperCase(), x.temp !== null ? `${n(x.temp, 0)} °C` : null].filter(Boolean).join(' · ');
+        const tip = x.hours !== null ? `${n(x.hours, 0)} h encendido` : '';
+        if (x.life === null) return html`<div class="row" title="${tip}"><span class="n">${x.name}</span><b class="num muted">${info}</b></div>`;
+        return html`<div class="row" title="${tip}"><span class="n">${x.name} · ${info}</span><b class="num ${levelClass(100 - x.life, 70, 90)}">${n(x.life, 0)} % vida</b></div>`;
+      }).join('');
     },
   },
   cores: {

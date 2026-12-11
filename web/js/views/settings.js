@@ -15,7 +15,7 @@ export function renderSettings(main, { applyPrefs, onForget }) {
   <div class="cols"><div>
     <div class="panel section"><h3>${raw(icon(agent.via === 'usb' ? 'usb' : 'wifi'))} Conexión</h3>
       <dl class="kv"><dt>PC</dt><dd>${b.host?.name ?? agent.cfg.hostName ?? '–'}</dd><dt>Vía</dt><dd>${agent.via === 'usb' ? 'USB (adb reverse)' : 'Red local'} · ${agent.latency ?? '–'} ms</dd><dt>Endpoint</dt><dd class="mono" style="font-size:11px">${agent.base}</dd><dt>Agente</dt><dd>v${b.version}</dd>
-      <dt>Sensores</dt><dd>${b.features.lhm ? 'LibreHardwareMonitor ✔' : 'Básicos (sin LHM)'}</dd><dt>FPS</dt><dd>${b.features.fps ? 'PresentMon ✔' : 'No disponible'}</dd></dl>
+      <dt>Sensores</dt><dd>${b.features.lhm ? 'LibreHardwareMonitor ✔' : 'Básicos (sin LHM)'}</dd><dt>FPS</dt><dd>${b.features.fps === 'etw' ? 'Trazas de Windows ✔' : b.features.fps === 'amd' ? 'Driver AMD (solo pantalla completa)' : 'No disponible'}</dd></dl>
       <div class="toolbar" style="margin:10px 0 0"><button class="btn sm" id="scan">${raw(icon('search'))} Buscar PC en la red</button><span class="muted" id="scanp" style="font-size:12px"></span></div></div>
 
     <div class="panel section"><h3>${raw(icon('edit'))} Apariencia y pantalla</h3><div class="form">

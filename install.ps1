@@ -102,7 +102,7 @@ New-NetFirewallRule -DisplayName 'BrepoDeck (CA bootstrap)' -Direction Inbound -
 } else { Write-Host '  Omitido.' }
 
 # ───────── 4. Sensores (LibreHardwareMonitor) ─────────
-Say '4/5  Sensores: temperaturas, voltajes, ventiladores y potencia (LibreHardwareMonitor)'
+Say '4/5  Sensores y FPS: temperaturas, voltajes, ventiladores, potencia y FPS de los juegos'
 if (Ask 'Instalar y configurar LibreHardwareMonitor? (instala un driver de lectura de sensores)' $false) {
   $lhmPkg = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
   $have = (Get-ChildItem $lhmPkg -Filter 'LibreHardwareMonitor*' -Directory -ErrorAction SilentlyContinue) -or (Test-Path "$env:ProgramFiles\LibreHardwareMonitor")
@@ -114,6 +114,10 @@ if (Ask 'Instalar y configurar LibreHardwareMonitor? (instala un driver de lectu
   Push-Location $Agent
   try { & node src/cli.js lhm-setup } catch { Warn $_.Exception.Message } finally { Pop-Location }
 } else { Write-Host '  Omitido (puedes hacerlo más tarde: node src\cli.js lhm-setup).' }
+if (Ask 'Activar el contador de FPS de los juegos? (añade tu usuario al grupo «Usuarios del registro de rendimiento»; no instala nada)') {
+  Push-Location $Agent
+  try { & node src/cli.js fps-setup } catch { Warn $_.Exception.Message } finally { Pop-Location }
+} else { Write-Host '  Omitido (puedes hacerlo más tarde: node src\cli.js fps-setup).' }
 
 # ───────── 5. Arranque automático ─────────
 Say '5/5  Arranque automático'

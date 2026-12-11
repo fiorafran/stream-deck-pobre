@@ -3,7 +3,7 @@
 // Uso: npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -57,7 +57,12 @@ before(async () => {
   keys = await wc.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
 });
 
-after(() => { agent?.kill(); });
+after(async () => {
+  agent?.kill();
+  // kill() es forzado en Windows: el agente no llega a cerrar su sesión ETW de FPS (carpeta temporal única).
+  const { fpsSessionName } = await import('../src/telemetry/fps.js');
+  spawnSync('logman.exe', ['stop', fpsSessionName(DATA), '-ets'], { windowsHide: true, stdio: 'ignore' });
+});
 
 const pin = () => /PIN: .*?(\d{3}) (\d{3})/.exec(out.replace(/\x1b\[[0-9;]*m/g, '')).slice(1).join('');
 

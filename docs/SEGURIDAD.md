@@ -36,6 +36,10 @@ Fuera de alcance: malware ya ejecutándose como el usuario en el PC (ya tiene co
 - El dictado por voz usa el reconocimiento de Chrome (puede procesarse en servidores de Google):
   **desactivado por defecto**, se avisa al activarlo. El asistente de texto es 100 % local.
 - Sin analítica, sin telemetría de producto.
+- Contador de FPS: `fps-setup` añade al usuario al grupo local «Usuarios del registro de rendimiento»
+  (permite leer trazas y contadores de rendimiento del sistema, no administrar). El lector sólo habilita los
+  eventos de presentación de fotogramas (DXGI, D3D9 y la palabra clave «Present» de DxgKrnl), los procesa en memoria
+  y sólo conserva nombre de proceso y tiempos de fotograma. `fps-setup --undo` retira el permiso.
 
 ## 4. Nota importante sobre USB
 Con `adb reverse` el tráfico del móvil llega al PC desde `127.0.0.1`. Por eso **la IP loopback no se

@@ -108,6 +108,12 @@ export class DiagnosticsEngine {
       if (d.pct >= 97) A.raise({ key: `disk.crit.${d.name}`, severity: 'crit', category: 'storage', title: `${d.name} casi lleno (${d.pct} %)`, detail: `Quedan ${(d.free / GB).toFixed(1)} GB.`, cooldownMs: 3600e3 });
       else if (d.pct >= 90 && d.total > 8 * GB) A.raise({ key: `disk.warn.${d.name}`, severity: 'warn', category: 'storage', title: `${d.name} al ${d.pct} %`, detail: `Quedan ${(d.free / GB).toFixed(1)} GB.`, cooldownMs: 6 * 3600e3 });
     }
+    // Desgaste de SSD/NVMe (SMART): por debajo del 10 % de vida conviene reemplazarlo; del 30 %, vigilarlo y tener copia.
+    for (const d of s.disks ?? []) {
+      const spareLow = d.spare !== null && d.spareMin !== null && d.spare <= d.spareMin;
+      if ((d.life !== null && d.life <= 10) || spareLow) A.raise({ key: `disk.life.${d.id}`, severity: 'crit', category: 'storage', title: `${d.name}: desgaste crítico`, detail: `${d.life !== null ? `Vida restante ${d.life} %. ` : ''}${spareLow ? `Reserva de bloques agotada (${d.spare} %). ` : ''}Haz copia de seguridad y planifica reemplazarlo.`, cooldownMs: 24 * 3600e3 });
+      else if (d.life !== null && d.life <= 30) A.raise({ key: `disk.life.${d.id}`, severity: 'warn', category: 'storage', title: `${d.name}: ${d.life} % de vida restante`, detail: `Desgaste avanzado${d.writtenGB ? ` (${(d.writtenGB / 1024).toFixed(1)} TB escritos)` : ''}. Mantén copia de seguridad de lo que guardes ahí.`, cooldownMs: 24 * 3600e3 });
+    }
 
     // ── Anomalías estadísticas ──
     const zc = this.#ewma.cpuPower.update(s.cpu.power);
@@ -213,6 +219,7 @@ export class DiagnosticsEngine {
     if (s.gpu?.temp >= 85) pen(15, `GPU a ${s.gpu.temp} °C`); else if (s.gpu?.temp >= 78) pen(5, `GPU a ${s.gpu.temp} °C`);
     if (s.ram.pct >= 90) pen(15, `RAM al ${s.ram.pct} %`); else if (s.ram.pct >= 80) pen(5, `RAM al ${s.ram.pct} %`);
     for (const d of s.storage) if (d.pct >= 90) pen(d.pct >= 97 ? 15 : 8, `${d.name} al ${d.pct} %`);
+    for (const d of s.disks ?? []) if (d.life !== null && d.life <= 30) pen(d.life <= 10 ? 15 : 5, `${d.name}: ${d.life} % de vida`);
     for (const a of this.alerts.active()) {
       if (a.severity === 'crit') pen(15, a.title); else if (a.severity === 'warn' && a.category !== 'storage') pen(5, a.title);
     }

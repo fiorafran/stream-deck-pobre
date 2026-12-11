@@ -1,6 +1,6 @@
 // Service Worker: el "shell" de la app se cachea para arrancar aunque el origen de instalación no esté
 // disponible (p. ej. instalada por USB y usada por Wi-Fi). La API NUNCA se cachea.
-const VERSION = 'brepodeck-v1.4.0';
+const VERSION = 'brepodeck-v0.2.0'; // = versión del agente (agent/package.json)
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest', '/css/app.css', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png',
   '/js/main.js', '/js/api.js', '/js/keystore.js', '/js/util.js', '/js/icons.js', '/js/charts.js', '/js/ui.js', '/js/state.js', '/js/widgets.js',

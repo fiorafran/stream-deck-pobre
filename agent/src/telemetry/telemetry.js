@@ -110,7 +110,10 @@ export class Telemetry extends EventEmitter {
     const net = { rx: nets.reduce((a, n) => a + (n.rx ?? 0), 0), tx: nets.reduce((a, n) => a + (n.tx ?? 0), 0), ifaces: nets };
 
     const fg = this.status.fg;
-    const fps = this.fps?.available ? this.fps.sample(fg?.pid) : null;
+    let fps = this.fps?.available ? this.fps.sample(fg?.pid) : null;
+    // Respaldo: FPS del driver de AMD vía LHM (juegos a pantalla completa) cuando no hay lector ETW.
+    const driverFps = gpus.length ? lhm?.gpus?.find((g) => g.driverFps !== null)?.driverFps ?? null : null;
+    if (!fps && !this.fps?.available && driverFps > 0) fps = { app: fg?.name ?? null, fps: Math.round(driverFps), low1: null, frametime: r1(1000 / driverFps), source: 'amd' };
     const gpuPower = gpus.reduce((a, g) => a + (g.power ?? 0), 0);
     const cpuPower = lhm?.cpu.power ?? null;
 
@@ -123,13 +126,14 @@ export class Telemetry extends EventEmitter {
         temp: lhm?.cpu.temp ?? null, power: cpuPower, voltage: lhm?.cpu.voltage ?? null,
       },
       gpus, gpu: gpus[0] ?? null, ram, storage, net,
+      disks: lhm?.disks ?? [],
       fans: lhm?.fans ?? [], temps: lhm?.temps ?? [], voltages: lhm?.voltages ?? [], storageTemps: lhm?.storageTemps ?? [],
       power: { cpu: cpuPower, gpu: gpuPower || null, total: cpuPower !== null || gpuPower ? r1((cpuPower ?? 0) + gpuPower) : null },
       fps,
       procs: m.procs ?? this.last?.procs ?? { count: 0, cpu: [], mem: [] },
       fg, idleSec: Math.round((this.status.idleMs ?? 0) / 1000),
       audio: { volume: this.status.volume, muted: this.status.muted }, media: this.status.media,
-      sources: { lhm: !!lhm, fps: !!this.fps?.available },
+      sources: { lhm: !!lhm, fps: this.fps?.available ? 'etw' : driverFps !== null ? 'amd' : null, fpsReason: this.fps?.reason ?? null },
     };
   }
 

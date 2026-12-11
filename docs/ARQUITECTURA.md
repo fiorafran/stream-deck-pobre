@@ -17,7 +17,7 @@
 │  │ actuator.ps1│◀──────────── │ Registro de ACCIONES          │ │
 │  │ (ops fijas) │              │ (lista blanca + scopes +      │ │
 │  └─────────────┘              │  confirmación firmada)        │ │
-│  PresentMon (FPS, opcional)   ├───────────────────────────────┤ │
+│  Trazas ETW de Windows (FPS)  ├───────────────────────────────┤ │
 │  LibreHardwareMonitor (WMI)   │ Seguridad: PKI local, pairing,│ │
 │  OpenRGB SDK (127.0.0.1)      │ sesiones, rate-limit, auditoría│ │
 │  adb reverse (USB)            ├───────────────────────────────┤ │
@@ -65,7 +65,7 @@
 | `crypto/asn1.js`, `crypto/pki.js` | Codificador DER mínimo; CA ECDSA P-256 (10 años, name constraints) y certificado de servidor (1 año, renovación automática). |
 | `crypto/dpapi.js` | Cifrado de secretos con Windows DPAPI (ámbito usuario + entropía adicional). |
 | `security/*` | Emparejamiento, autenticación por desafío-firma, sesiones, scopes, confirmación firmada, rate-limit, bloqueo progresivo, auditoría encadenada con HMAC, validación de esquemas. |
-| `telemetry/*` | Sampler de contadores + LibreHardwareMonitor, normalización, historial, FPS (PresentMon). |
+| `telemetry/*` | Sampler de contadores + LibreHardwareMonitor (incluida salud SMART de discos), normalización, historial y FPS: `scripts/fpsetw.ps1` abre una sesión ETW en tiempo real con los eventos de presentación de DXGI, D3D9 y DxgKrnl (los mismos que usa PresentMon) y entrega tiempos de fotograma por proceso; se muestran los del proceso en primer plano. Respaldo: sensor «Fullscreen FPS» del driver de AMD vía LHM. |
 | `diagnostics/*` | Detección de anomalías (EWMA + z-score robusto, tendencias), reglas expertas, puntuación de salud, recomendaciones, vigilancia de seguridad (puertos nuevos, subida anómala en reposo). |
 | `actions/*` | Registro en lista blanca: multimedia, volumen, energía, planes de energía, launcher, macros, RGB (OpenRGB), ventiladores (FanControl), procesos. |
 | `integrations/*` | Clima (Open-Meteo), cripto (CoinGecko), acciones/índices (Yahoo Finance chart API), calendario (ICS + agenda local). Con caché y sin claves de API. |

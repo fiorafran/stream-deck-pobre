@@ -14,7 +14,7 @@ import { weather, geocode } from './integrations/weather.js';
 import { cryptoQuotes, stockQuotes, chart, RANGE_KEYS } from './integrations/markets.js';
 import { resolve as assistantResolve } from './assistant/intents.js';
 
-const VERSION = '1.0.0';
+import { VERSION } from './version.js';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -158,7 +158,7 @@ export function createServer(ctx) {
       macros: d.scopes.includes('deck:run') ? macros.list() : [],
       fanProfiles: d.scopes.includes('fans:control') ? (config.fanProfiles ?? []).map((f) => f.name) : [],
       settings: settings.data, ui: ui.data, endpoints: endpoints(), profile: currentProfile,
-      features: { lhm: telemetry.lhmAvailable, fps: !!ctx.fps?.available, usb: usb.available, usbDevices: usb.devices },
+      features: { lhm: telemetry.lhmAvailable, fps: telemetry.last?.sources?.fps ?? (ctx.fps?.available ? 'etw' : null), usb: usb.available, usbDevices: usb.devices },
     };
   });
 

@@ -10,9 +10,7 @@ const CONFIG_DEFAULTS = {
   port: 8443,
   bootstrapPort: 8080,
   adbPath: null,
-  presentMonPath: null,
   lhmPath: null,
-  presentMonArgs: null,
   openrgb: { host: '127.0.0.1', port: 6742 },
   fanProfiles: [
     { name: 'Silencio', exe: 'C:\\Program Files (x86)\\FanControl\\FanControl.exe', args: ['-c', 'silencio.json'] },
@@ -23,6 +21,7 @@ const CONFIG_DEFAULTS = {
 export function loadConfig() {
   const file = dataPath('config.json');
   const cfg = { ...CONFIG_DEFAULTS, ...readJson(file, {}) };
+  delete cfg.presentMonPath; delete cfg.presentMonArgs; // obsoletos: los FPS ya no usan PresentMon
   if (!cfg.agentId) cfg.agentId = `agt_${crypto.randomBytes(9).toString('base64url')}`;
   writeJson(file, cfg);
   return cfg;

@@ -20,6 +20,7 @@ import { lanAddresses } from './net/hosts.js';
 import { UsbBridge } from './net/adb.js';
 import { BootstrapServer } from './net/bootstrap.js';
 import { Telemetry } from './telemetry/telemetry.js';
+import { VERSION } from './version.js';
 import { FpsMonitor } from './telemetry/fps.js';
 import { findLhmExe } from './telemetry/lhmhttp.js';
 import { AlertCenter } from './diagnostics/alerts.js';
@@ -50,7 +51,7 @@ async function start({ pair }) {
 
   const actuator = new PsWorker('actuator', path.join(SCRIPTS_DIR, 'actuator.ps1'));
   actuator.start();
-  const fps = new FpsMonitor({ presentMonPath: config.presentMonPath, args: config.presentMonArgs });
+  const fps = new FpsMonitor();
   fps.start();
   const telemetry = new Telemetry({ actuator, fps, lhmPath: config.lhmPath });
   telemetry.start();
@@ -73,7 +74,7 @@ async function start({ pair }) {
   const ctx = { config, auth, audit, telemetry, diagnostics, alerts, registry, apps, macros, rgb, calendar, settings, ui, usb, fps, pki, mixer };
   const server = createServer(ctx);
   await new Promise((res, rej) => { server.once('error', rej); server.listen(config.port, '0.0.0.0', res); });
-  audit.write({ event: 'agent.start', detail: { version: '1.0.0', port: config.port } });
+  audit.write({ event: 'agent.start', detail: { version: VERSION, port: config.port } });
 
   const bootstrap = new BootstrapServer({ port: config.bootstrapPort, httpsPort: config.port, getPki: () => ctx.pki });
   auth.on('pairing', (open) => (open ? bootstrap.start() : bootstrap.stop()));
@@ -141,7 +142,10 @@ async function start({ pair }) {
     printHelp();
   }
 
+  let closing = false;
   function shutdown() {
+    if (closing) return; // varias señales a la vez (p. ej. cerrar la ventana)
+    closing = true;
     console.log('\nCerrando BrepoDeck…');
     audit.write({ event: 'agent.stop' });
     telemetry.sampler.stop(); actuator.stop(); fps.stop(); bootstrap.stop();
@@ -149,6 +153,8 @@ async function start({ pair }) {
     setTimeout(() => process.exit(0), 300);
   }
   process.on('SIGINT', shutdown);
+  process.on('SIGBREAK', shutdown); // Ctrl+Pausa
+  process.on('SIGHUP', shutdown);   // cerrar la ventana de la consola
   process.on('SIGTERM', shutdown);
 }
 
@@ -160,7 +166,7 @@ function printBanner(config, pki) {
    ██╔══██╗██╔══██╗██╔══╝  ██╔═══╝ ██║   ██║██║  ██║██╔══╝  ██║     ██╔═██╗
    ██████╔╝██║  ██║███████╗██║     ╚██████╔╝██████╔╝███████╗╚██████╗██║  ██╗
    ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝      ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝╚═╝  ╚═╝`));
-  console.log(`   Agente v1.0.0 · id ${config.agentId} · datos en ${C.dim(DATA_DIR)}`);
+  console.log(`   Agente v${VERSION} · id ${config.agentId} · datos en ${C.dim(DATA_DIR)}`);
   for (const a of lanAddresses()) console.log(`   ${a.kind.padEnd(7)} https://${a.ip}:${config.port}  ${C.dim(a.iface)}`);
   console.log(`   usb     https://localhost:${config.port}  ${C.dim('(adb reverse)')}`);
   console.log(`   CA      ${C.dim(pki.caFingerprint)}\n`);
@@ -253,6 +259,30 @@ const commands = {
     audit.write({ event: 'lhm.setup', actor: 'cli', detail: { port } });
     console.log(C.green(`✔ LibreHardwareMonitor configurado: puerto ${port} con autenticación y bloqueado desde la red, arranque automático al iniciar sesión.`));
   },
+  async 'fps-setup'() {
+    // Añade (o con --undo quita) al usuario actual al grupo local «Usuarios del registro de rendimiento»
+    // (S-1-5-32-559): permite al agente, SIN ser administrador, leer las trazas ETW de presentación de fotogramas.
+    const { audit } = await base();
+    const undo = args.includes('--undo');
+    const ps = (c) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', c], { encoding: 'utf8' }).stdout?.trim() ?? '';
+    const sid = ps('[Security.Principal.WindowsIdentity]::GetCurrent().User.Value');
+    if (!/^S-1-[\d-]+$/.test(sid)) throw new Error('No se pudo obtener el SID del usuario actual.');
+    const member = ps(`[bool](Get-LocalGroupMember -SID S-1-5-32-559 -ErrorAction SilentlyContinue | Where-Object { $_.SID.Value -eq '${sid}' })`) === 'True';
+    if (!undo && member) { console.log(C.green('✔ Tu usuario ya tiene permiso para leer las trazas de FPS. Si el agente no muestra FPS, cierra sesión en Windows y vuelve a entrar.')); return; }
+    if (undo && !member) { console.log('Tu usuario no está en el grupo: no hay nada que quitar.'); return; }
+    const log = dataPath('fps-setup.log'); fs.rmSync(log, { force: true });
+    const lq = log.replace(/'/g, "''");
+    const op = undo ? 'Remove-LocalGroupMember' : 'Add-LocalGroupMember';
+    const inner = `try { ${op} -SID S-1-5-32-559 -Member '${sid}' -ErrorAction Stop; 'OK' | Set-Content -LiteralPath '${lq}' } catch { if ($_.FullyQualifiedErrorId -match 'MemberExists|MemberNotFound') { 'OK' | Set-Content -LiteralPath '${lq}' } else { $_.Exception.Message | Set-Content -LiteralPath '${lq}' } }`;
+    const enc = Buffer.from(inner, 'utf16le').toString('base64');
+    console.log(undo ? 'Acepta el aviso de Windows (UAC) para quitar el permiso de lectura de trazas.' : 'Acepta el aviso de Windows (UAC): se añade tu usuario al grupo «Usuarios del registro de rendimiento».\nSólo da permiso para leer trazas y contadores de rendimiento; el agente sigue sin ser administrador.');
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', `try { Start-Process powershell.exe -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile','-EncodedCommand','${enc}' } catch { exit 1 }`], { stdio: 'inherit' });
+    const out = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim() : '';
+    fs.rmSync(log, { force: true });
+    if (r.status !== 0 || out !== 'OK') throw new Error(`No se completó (¿se canceló el UAC?) ${out}`);
+    audit.write({ event: 'fps.setup', actor: 'cli', detail: { undo } });
+    console.log(C.green(undo ? '✔ Permiso retirado. Se aplica al volver a iniciar sesión en Windows.' : '✔ Listo. Cierra sesión en Windows y vuelve a entrar (o reinicia) para que se aplique: después verás FPS, 1 % low y tiempo de fotograma de cualquier juego.'));
+  },
   async 'reset-pki'() {
     const { secrets, audit } = await base();
     await secrets.set('caKey', undefined); await secrets.set('leafKey', undefined);
@@ -276,7 +306,8 @@ const commands = {
   ics-add <nombre> <url>    Añade un calendario ICS (cifrado)   ics-list | ics-remove <n>
   reset-pki                 Regenera la CA local
   firewall                  Muestra las reglas de firewall recomendadas
-  lhm-setup                 Configura LibreHardwareMonitor (sensores) con arranque automático`);
+  lhm-setup                 Configura LibreHardwareMonitor (sensores) con arranque automático
+  fps-setup [--undo]        Permite leer los FPS de los juegos sin ser administrador (una vez, pide UAC)`);
   },
 };
 

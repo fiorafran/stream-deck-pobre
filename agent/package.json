@@ -1,6 +1,6 @@
 {
   "name": "brepodeck-agent",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "BrepoDeck: agente seguro de PC Windows para la estación de mando móvil",
   "type": "module",
   "private": true,

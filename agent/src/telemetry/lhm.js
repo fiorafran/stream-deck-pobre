@@ -43,6 +43,8 @@ export function parseLhm(lhm) {
       fanPct: g('Control', [/fan/i]),
       memUsed: g('SmallData', [/memory used|d3d dedicated memory used/i]),
       memTotal: g('SmallData', [/memory total/i]),
+      // FPS que publica el driver de AMD (solo pantalla completa). Respaldo si el lector ETW no tiene permiso.
+      driverFps: g('Factor', [/fps/i]),
     };
   });
 
@@ -54,5 +56,22 @@ export function parseLhm(lhm) {
   const storageTemps = s.filter((x) => x.t === 'Temperature' && STORAGE.test(x.p ?? x.id) && /temperature|composite/i.test(x.n) && !THRESHOLD.test(x.n))
     .map((x) => ({ name: hwName.get(x.p) ?? x.p, value: x.v }));
 
-  return { cpu, gpus, fans, temps, voltages, storageTemps };
+  // Salud de las unidades (SMART vía LHM). life: % de vida restante que estima la unidad (SSD/NVMe).
+  const diskIds = [...new Set(s.filter((x) => STORAGE.test(x.p ?? x.id)).map((x) => x.p))];
+  const disks = diskIds.map((id) => {
+    const mine = s.filter((x) => x.p === id);
+    const g = (type, re) => mine.find((x) => x.t === type && re.test(x.n))?.v ?? null;
+    const kind = /^\/nvme\//i.test(id) ? 'nvme' : /^\/ssd\//i.test(id) ? 'ssd' : /^\/hdd\//i.test(id) ? 'hdd' : 'disk';
+    return {
+      id, name: (hwName.get(id) ?? id).trim(), kind,
+      life: g('Level', /^(life|remaining life)$/i),
+      wear: g('Level', /percentage used/i),
+      spare: g('Level', /^available spare$/i), spareMin: g('Level', /spare threshold/i),
+      temp: g('Temperature', /^(temperature|composite temperature)$/i),
+      hours: g('Factor', /power on hours/i),
+      writtenGB: g('Data', /data written|host writes/i),
+    };
+  });
+
+  return { cpu, gpus, fans, temps, voltages, storageTemps, disks };
 }

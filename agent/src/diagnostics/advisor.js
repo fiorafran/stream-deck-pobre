@@ -48,7 +48,8 @@ export async function recommendations({ telemetry, diagnostics, profile }) {
   if (s.gpu?.memTotal && s.gpu.memUsed / s.gpu.memTotal > 0.9) add('vram', 3, 'VRAM casi llena', 'Reduce la calidad de texturas o cierra navegadores con aceleración por hardware mientras juegas.');
 
   if (!s.sources.lhm) add('lhm', 2, 'Activa los sensores de hardware', 'Instala LibreHardwareMonitor (gratuito) y ejecútalo como administrador para ver temperaturas, voltajes, ventiladores y consumo.');
-  if (!s.sources.fps) add('fps', 4, 'Activa el contador de FPS', 'Descarga PresentMon (Intel, gratuito) y colócalo en agent/tools/. Ejecuta el agente como administrador.');
+  if (s.sources.fps !== 'etw') add('fps', 4, 'Activa el contador de FPS', `${s.sources.fps === 'amd' ? 'Ahora solo se ven los FPS de juegos a pantalla completa (driver de AMD). ' : ''}En el PC, ejecuta una vez «node src/cli.js fps-setup» (pide permiso de administrador) y vuelve a iniciar sesión en Windows: verás FPS, 1 % low y tiempo de fotograma de cualquier juego, sin instalar nada.`);
+  for (const d of s.disks ?? []) if (d.life !== null && d.life <= 50) add(`disk.${d.id}`, d.life <= 30 ? 1 : 3, `${d.name}: ${d.life} % de vida restante`, d.life <= 30 ? 'Desgaste avanzado: guarda copia de seguridad de lo que tengas en esa unidad y piensa en reemplazarla.' : 'Ha consumido la mitad de su vida útil estimada. Nada urgente; revisa que tengas copia de lo importante.');
 
   const health = diagnostics.health();
   if (f.rebootPending && health.score !== null) { health.score = Math.max(0, health.score - 5); health.reasons.push({ penalty: 5, why: 'Reinicio pendiente de Windows Update' }); }
