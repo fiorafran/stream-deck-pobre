@@ -1,0 +1,19 @@
+{
+  "name": "nexodeck-agent",
+  "version": "1.0.0",
+  "description": "NexoDeck: agente seguro de PC Windows para la estación de mando móvil",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/cli.js start",
+    "pair": "node src/cli.js start --pair",
+    "devices": "node src/cli.js devices",
+    "audit-verify": "node src/cli.js audit-verify",
+    "test": "node --test --test-timeout=120000 test/*.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

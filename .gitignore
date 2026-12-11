@@ -1,0 +1,19 @@
+# Dependencias y binarios opcionales (PresentMon, etc.)
+node_modules/
+agent/tools/
+
+# Datos locales: nunca se versionan (claves, dispositivos, auditoría viven en %LOCALAPPDATA%\NexoDeck)
+*.log
+*.bin
+*.pem
+*.key
+data/
+nexo-dev/
+.env*
+
+# Sistema / editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

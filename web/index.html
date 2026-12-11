@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#05070d">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="NexoDeck: estación de mando segura para tu PC">
+  <title>NexoDeck</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <div id="app" class="app" data-view="boot">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span><span class="brand-name">NEXO</span><span class="host" id="hostName"></span></div>
+      <button class="profile-chip" id="profileChip" type="button" aria-label="Cambiar perfil"></button>
+      <div class="topbar-right">
+        <button class="icon-btn hidden" id="editBtn" type="button" aria-label="Personalizar"></button>
+        <button class="icon-btn hidden" id="fsBtn" type="button" aria-label="Pantalla completa"></button>
+        <span class="conn" id="conn" title="Conexión"></span>
+        <button class="icon-btn bell" id="bellBtn" type="button" aria-label="Alertas"><span class="badge hidden" id="bellCount"></span></button>
+        <span class="clock" id="clock"></span>
+      </div>
+    </header>
+    <nav class="rail" id="rail" aria-label="Secciones"></nav>
+    <main class="main" id="main"></main>
+  </div>
+  <div id="ambient" class="ambient hidden" aria-hidden="true"></div>
+  <div id="overlay" class="overlay hidden"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript>NexoDeck necesita JavaScript.</noscript>
+</body>
+</html>
