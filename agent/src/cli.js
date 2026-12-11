@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// NexoDeck Agent — punto de entrada y consola de administración local.
+// BrepoDeck Agent — punto de entrada y consola de administración local.
 // La administración (emparejar, revocar, permisos) SÓLO existe aquí, nunca en la red.
 import path from 'node:path';
 import fs from 'node:fs';
@@ -130,7 +130,7 @@ async function start({ pair }) {
         case 'x': auth.cancelPairing('cancelado en consola'); console.log('Ventana de emparejamiento cerrada.'); break;
         case 'd': printDevices(auth.listDevices(), auth.activeSessions()); break;
         case 'r': { printDevices(auth.listDevices(), []); const id = await ask('ID a revocar (vacío = cancelar): '); if (id) console.log(auth.revoke(id) ? C.green('Revocado.') : C.red('No encontrado.')); break; }
-        case 'a': { const v = audit.verify(); console.log(v.ok ? C.green(`Auditoría íntegra (${v.count} entradas)`) : C.red(`¡Auditoría alterada! ${v.error}`)); break; }
+        case 'a': { const v = audit.verify(); console.log(v.ok ? C.green(`Auditoría íntegra (${v.count} entradas)`) : C.red(`¡Auditoría alterada! ${v.error}`)); if (v.forks?.length) console.log(C.yellow(`  Bifurcaciones por escritura simultánea (no son alteraciones) en seq ${v.forks.join(', ')}`)); break; }
         case 'l': for (const e of audit.tail(15)) console.log(C.dim(`${e.ts} ${e.ok ? '✔' : '✖'} ${e.event} ${e.actor} ${e.ip ?? ''} ${e.detail ? JSON.stringify(e.detail) : ''}`)); break;
         case 's': { const s = telemetry.last; if (s) console.log(`CPU ${s.cpu.load}% ${s.cpu.temp ?? '–'}°C · GPU ${s.gpu?.load ?? '–'}% ${s.gpu?.temp ?? '–'}°C · RAM ${s.ram.pct}% · ${s.fg?.name ?? ''} · salud ${diagnostics.health().score}`); break; }
         case 'q': shutdown(); break;
@@ -142,7 +142,7 @@ async function start({ pair }) {
   }
 
   function shutdown() {
-    console.log('\nCerrando NexoDeck…');
+    console.log('\nCerrando BrepoDeck…');
     audit.write({ event: 'agent.stop' });
     telemetry.sampler.stop(); actuator.stop(); fps.stop(); bootstrap.stop();
     server.close(); for (const c of server.streams) c.res.end();
@@ -154,12 +154,12 @@ async function start({ pair }) {
 
 function printBanner(config, pki) {
   console.log(C.cyan(`
-   ███╗   ██╗███████╗██╗  ██╗ ██████╗ ██████╗ ███████╗ ██████╗██╗  ██╗
-   ████╗  ██║██╔════╝╚██╗██╔╝██╔═══██╗██╔══██╗██╔════╝██╔════╝██║ ██╔╝
-   ██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║██║  ██║█████╗  ██║     █████╔╝
-   ██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║██║  ██║██╔══╝  ██║     ██╔═██╗
-   ██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝██████╔╝███████╗╚██████╗██║  ██╗
-   ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝╚═╝  ╚═╝`));
+   ██████╗ ██████╗ ███████╗██████╗  ██████╗ ██████╗ ███████╗ ██████╗██╗  ██╗
+   ██╔══██╗██╔══██╗██╔════╝██╔══██╗██╔═══██╗██╔══██╗██╔════╝██╔════╝██║ ██╔╝
+   ██████╔╝██████╔╝█████╗  ██████╔╝██║   ██║██║  ██║█████╗  ██║     █████╔╝
+   ██╔══██╗██╔══██╗██╔══╝  ██╔═══╝ ██║   ██║██║  ██║██╔══╝  ██║     ██╔═██╗
+   ██████╔╝██║  ██║███████╗██║     ╚██████╔╝██████╔╝███████╗╚██████╗██║  ██╗
+   ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝      ╚═════╝ ╚═════╝ ╚══════╝ ╚═════╝╚═╝  ╚═╝`));
   console.log(`   Agente v1.0.0 · id ${config.agentId} · datos en ${C.dim(DATA_DIR)}`);
   for (const a of lanAddresses()) console.log(`   ${a.kind.padEnd(7)} https://${a.ip}:${config.port}  ${C.dim(a.iface)}`);
   console.log(`   usb     https://localhost:${config.port}  ${C.dim('(adb reverse)')}`);
@@ -219,6 +219,7 @@ const commands = {
     const { audit } = await base();
     const v = audit.verify();
     console.log(v.ok ? `✔ Auditoría íntegra: ${v.count} entradas verificadas.` : `✖ AUDITORÍA ALTERADA: ${v.error}`);
+    if (v.forks?.length) console.log(`  Aviso: bifurcaciones por escritura simultánea de dos procesos (ambas ramas firmadas, no son alteraciones) en seq ${v.forks.join(', ')}.`);
     process.exitCode = v.ok ? 0 : 2;
   },
   async 'ics-add'() {
@@ -262,11 +263,11 @@ const commands = {
   async firewall() {
     const { config } = await base();
     console.log('Ejecuta en PowerShell como administrador:\n');
-    console.log(`New-NetFirewallRule -DisplayName "NexoDeck (HTTPS)" -Direction Inbound -Protocol TCP -LocalPort ${config.port} -Profile Private -RemoteAddress LocalSubnet -Action Allow`);
-    console.log(`New-NetFirewallRule -DisplayName "NexoDeck (CA bootstrap)" -Direction Inbound -Protocol TCP -LocalPort ${config.bootstrapPort} -Profile Private -RemoteAddress LocalSubnet -Action Allow`);
+    console.log(`New-NetFirewallRule -DisplayName "BrepoDeck (HTTPS)" -Direction Inbound -Protocol TCP -LocalPort ${config.port} -Profile Private -RemoteAddress LocalSubnet -Action Allow`);
+    console.log(`New-NetFirewallRule -DisplayName "BrepoDeck (CA bootstrap)" -Direction Inbound -Protocol TCP -LocalPort ${config.bootstrapPort} -Profile Private -RemoteAddress LocalSubnet -Action Allow`);
   },
   async help() {
-    console.log(`NexoDeck Agent
+    console.log(`BrepoDeck Agent
   start [--pair]            Inicia el agente (--pair abre el emparejamiento al arrancar)
   devices                   Lista dispositivos
   revoke <id> | revoke-all  Revoca dispositivos

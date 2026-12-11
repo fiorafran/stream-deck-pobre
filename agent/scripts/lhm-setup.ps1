@@ -1,4 +1,4 @@
-﻿# NexoDeck — configura LibreHardwareMonitor (se ejecuta UNA vez, elevado, lanzado por `node src/cli.js lhm-setup`).
+﻿# BrepoDeck — configura LibreHardwareMonitor (se ejecuta UNA vez, elevado, lanzado por `node src/cli.js lhm-setup`).
 # 1) Cierra LHM si está abierto  2) aplica la configuración segura  3) tarea programada al iniciar sesión (elevada, sin UAC)  4) lo arranca.
 # LHM sólo acepta IPs de interfaces de red (si no, escucha en todas): una regla de firewall bloquea el puerto desde la red
 # (el tráfico de loopback no pasa por el firewall). Autenticación Basic con un token aleatorio: LHM re-hashea el valor
@@ -14,11 +14,14 @@ $ErrorActionPreference = 'Stop'
 function Out-Log($m) { if ($Log) { Add-Content -LiteralPath $Log -Value $m -Encoding UTF8 } }
 try {
   if (-not (Test-Path -LiteralPath $Exe)) { throw "No existe $Exe" }
-  $taskName = 'LibreHardwareMonitor'; $taskPath = '\NexoDeck\'
+  $taskName = 'LibreHardwareMonitor'; $taskPath = '\BrepoDeck\'
 
   # 1) Cerrar instancias (la tarea o el proceso) para que no sobrescriban la configuración al salir.
   Stop-ScheduledTask -TaskPath $taskPath -TaskName $taskName -ErrorAction SilentlyContinue
   Get-Process LibreHardwareMonitor -ErrorAction SilentlyContinue | Stop-Process -Force
+  # Restos del nombre anterior del proyecto (NexoDeck): tarea y regla de firewall.
+  Get-ScheduledTask -TaskPath '\NexoDeck\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
+  Get-NetFirewallRule -DisplayName 'NexoDeck*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
   Start-Sleep -Milliseconds 800
 
   # 2) Configuración (LibreHardwareMonitor.config junto al ejecutable).
@@ -30,7 +33,7 @@ try {
   $settings = [ordered]@{
     startMinMenuItem = 'true'; minTrayMenuItem = 'true'; minCloseMenuItem = 'true'
     runWebServerMenuItem = 'true'; listenerIp = '127.0.0.1'; listenerPort = "$Port"
-    authenticationEnabled = 'true'; authenticationUserName = 'nexodeck'; authenticationPassword = $Token
+    authenticationEnabled = 'true'; authenticationUserName = 'brepodeck'; authenticationPassword = $Token
   }
   foreach ($k in $settings.Keys) {
     $n = $app.SelectSingleNode("add[@key='$k']")
@@ -41,8 +44,8 @@ try {
   Out-Log "config: $cfgPath"
 
   # 2b) Firewall: bloquear el puerto de LHM desde cualquier red (prevalece sobre reglas de permitir).
-  Get-NetFirewallRule -DisplayName 'NexoDeck: bloquear LHM desde la red' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
-  New-NetFirewallRule -DisplayName 'NexoDeck: bloquear LHM desde la red' -Direction Inbound -Protocol TCP -LocalPort $Port -Action Block -Profile Any | Out-Null
+  Get-NetFirewallRule -DisplayName 'BrepoDeck: bloquear LHM desde la red' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+  New-NetFirewallRule -DisplayName 'BrepoDeck: bloquear LHM desde la red' -Direction Inbound -Protocol TCP -LocalPort $Port -Action Block -Profile Any | Out-Null
   Out-Log "firewall: bloqueo TCP $Port entrante"
 
   # 3) Tarea programada: al iniciar sesión de ESTE usuario, con privilegios elevados (sin aviso UAC en cada arranque).
@@ -51,7 +54,7 @@ try {
   $trigger.Delay = 'PT15S'
   $principal = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -RunLevel Highest
   $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -Priority 7
-  Register-ScheduledTask -TaskPath $taskPath -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $set -Description 'Sensores para NexoDeck (servidor web con autenticación, bloqueado desde la red por firewall).' -Force | Out-Null
+  Register-ScheduledTask -TaskPath $taskPath -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $set -Description 'Sensores para BrepoDeck (servidor web con autenticación, bloqueado desde la red por firewall).' -Force | Out-Null
   Out-Log "task: $taskPath$taskName"
 
   # 4) Arrancar ya.

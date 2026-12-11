@@ -175,7 +175,7 @@ async function editButton(page, i) {
 function optionsList(a, groups, macros, apps) {
   const on = (id) => (a.id === id ? 'on' : '');
   if (a.type === 'ui') return Object.entries(PANELS).map(([id, p]) => html`<button class="${on(id)}" data-id="${id}" data-label="${p.title.split(' ')[0]}" data-icon="${p.icon}">${raw(icon(p.icon))} ${p.title}</button>`).join('');
-  if (a.type === 'macro') return macros.length ? macros.map((x) => html`<button class="${on(x.id)}" data-id="${x.id}" data-label="${x.name}" data-icon="${x.icon ?? ''}">${raw(icon(x.icon ?? 'bolt'))} ${x.name}${x.confirm ? ' · confirma' : ''}</button>`).join('') : '<span class="na">No hay macros. Edítalas en el PC: %LOCALAPPDATA%\\NexoDeck\\macros.json</span>';
+  if (a.type === 'macro') return macros.length ? macros.map((x) => html`<button class="${on(x.id)}" data-id="${x.id}" data-label="${x.name}" data-icon="${x.icon ?? ''}">${raw(icon(x.icon ?? 'bolt'))} ${x.name}${x.confirm ? ' · confirma' : ''}</button>`).join('') : '<span class="na">No hay macros. Edítalas en el PC: %LOCALAPPDATA%\\BrepoDeck\\macros.json</span>';
   if (a.type === 'app') return apps.map((x) => html`<button class="${on(x.id)}" data-id="${x.id}" data-label="${x.name}" data-icon="${x.kind === 'game' ? 'gamepad' : 'rocket'}">${raw(icon(x.kind === 'game' ? 'gamepad' : 'rocket'))} ${x.name} <span class="dim">· ${x.source}</span></button>`).join('');
   return Object.entries(groups).map(([g, list]) => `<div class="opt-group">${esc(g)}</div>${list.map((x) => html`<button class="${on(x.id)}" data-id="${x.id}" data-label="${x.title}" data-icon="${x.icon}">${raw(icon(x.icon))} ${x.title}${x.critical === true ? ' · confirma' : ''}</button>`).join('')}`).join('');
 }

@@ -11,7 +11,7 @@ export function renderPair(main, { onPaired }) {
   const qrToken = frag.get('pair');
   if (qrToken) history.replaceState(null, '', location.pathname); // el token no debe quedar en el historial
   let pin = '';
-  const defName = /Moto G/i.test(navigator.userAgent) ? 'Moto G5' : /Android/i.test(navigator.userAgent) ? 'Android' : 'Dispositivo';
+  const defName = /Android/i.test(navigator.userAgent) ? 'Android' : 'Dispositivo';
 
   view.innerHTML = html`<div class="pair">
     <div class="panel section">

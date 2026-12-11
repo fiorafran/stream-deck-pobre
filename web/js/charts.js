@@ -1,4 +1,4 @@
-// Gráficos ligeros en canvas/SVG. DPR limitado a 2 para no castigar la GPU del Moto G5.
+// Gráficos ligeros en canvas/SVG. DPR limitado a 2 para no castigar GPUs de móviles modestos.
 import { esc } from './util.js';
 
 const DPR = Math.min(2, window.devicePixelRatio || 1);

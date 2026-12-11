@@ -17,7 +17,7 @@ const PERMITTED_V4 = [
 ];
 
 const ipBytes = (ip) => Buffer.from(ip.split('.').map(Number));
-const dname = (cn) => seq(set(seq(oid(OID.o), utf8('NexoDeck'))), set(seq(oid(OID.cn), utf8(cn))));
+const dname = (cn) => seq(set(seq(oid(OID.o), utf8('BrepoDeck'))), set(seq(oid(OID.cn), utf8(cn))));
 const ext = (id, critical, value) => (critical ? seq(oid(id), bool(true), octet(value)) : seq(oid(id), octet(value)));
 // P-256 SPKI sin comprimir: los últimos 65 bytes son la clave pública (04||X||Y).
 const keyId = (spki) => crypto.createHash('sha1').update(spki.subarray(spki.length - 65)).digest();
@@ -39,7 +39,7 @@ export const toPem = (der, label = 'CERTIFICATE') =>
 export function createCA() {
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const spki = publicKey.export({ type: 'spki', format: 'der' });
-  const cn = `NexoDeck Local CA ${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+  const cn = `BrepoDeck Local CA ${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const subject = dname(cn);
   const nb = new Date(Date.now() - DAY);
   const na = new Date(nb.getTime() + 3650 * DAY);

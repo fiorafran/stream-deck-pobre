@@ -1,7 +1,7 @@
 {
-  "name": "nexodeck-agent",
+  "name": "brepodeck-agent",
   "version": "1.0.0",
-  "description": "NexoDeck: agente seguro de PC Windows para la estación de mando móvil",
+  "description": "BrepoDeck: agente seguro de PC Windows para la estación de mando móvil",
   "type": "module",
   "private": true,
   "license": "MIT",

@@ -70,11 +70,11 @@ export function buildRegistry(ctx) {
     'power.sleep': { title: 'Suspender', group: 'Energía', icon: 'moon', scope: 'power:control', critical: true, summary: () => 'Suspender el PC ahora', run: () => exec('rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0']) },
     'power.shutdown': {
       title: 'Apagar', group: 'Energía', icon: 'power', scope: 'power:control', critical: true, summary: () => 'Apagar el PC en 60 segundos (cancelable)',
-      run: () => exec('shutdown.exe', ['/s', '/t', '60', '/c', 'NexoDeck: apagado remoto en 60 s. Cancela desde el movil o con "shutdown /a".']),
+      run: () => exec('shutdown.exe', ['/s', '/t', '60', '/c', 'BrepoDeck: apagado remoto en 60 s. Cancela desde el movil o con "shutdown /a".']),
     },
     'power.restart': {
       title: 'Reiniciar', group: 'Energía', icon: 'restart', scope: 'power:control', critical: true, summary: () => 'Reiniciar el PC en 60 segundos (cancelable)',
-      run: () => exec('shutdown.exe', ['/r', '/t', '60', '/c', 'NexoDeck: reinicio remoto en 60 s. Cancela desde el movil o con "shutdown /a".']),
+      run: () => exec('shutdown.exe', ['/r', '/t', '60', '/c', 'BrepoDeck: reinicio remoto en 60 s. Cancela desde el movil o con "shutdown /a".']),
     },
     'power.cancel': { title: 'Cancelar apagado', group: 'Energía', icon: 'x', scope: 'power:control', run: () => exec('shutdown.exe', ['/a']).catch(() => 'nada que cancelar') },
     'power.plan': {

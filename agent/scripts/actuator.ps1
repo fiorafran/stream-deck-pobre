@@ -1,4 +1,4 @@
-﻿# NexoDeck actuator — ejecuta SOLO un conjunto cerrado de operaciones nativas.
+﻿# BrepoDeck actuator — ejecuta SOLO un conjunto cerrado de operaciones nativas.
 # Protocolo: una línea JSON por petición en stdin {id, op, a} -> una línea JSON en stdout {id, ok, r|e}.
 # Las operaciones y tipos se re-validan aquí aunque el agente ya los haya validado (defensa en profundidad).
 $ErrorActionPreference = 'Stop'

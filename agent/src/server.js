@@ -1,4 +1,4 @@
-// Servidor HTTPS de NexoDeck: API + PWA estática + streaming de eventos.
+// Servidor HTTPS de BrepoDeck: API + PWA estática + streaming de eventos.
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,7 +126,7 @@ export function createServer(ctx) {
   const routes = [];
   const route = (method, pattern, opts, handler) => routes.push({ method, pattern, ...opts, handler });
 
-  route('GET', '/api/hello', { public: true }, () => ({ agentId: config.agentId, version: VERSION, pairing: auth.pairingOpen, app: 'nexodeck' }));
+  route('GET', '/api/hello', { public: true }, () => ({ agentId: config.agentId, version: VERSION, pairing: auth.pairingOpen, app: 'brepodeck' }));
 
   route('POST', '/api/pair', { public: true, limiter: 'auth' }, async ({ body, ip }) => {
     const b = validate({
@@ -385,7 +385,7 @@ export function createServer(ctx) {
     if (rel.includes('\0') || rel.split('/').some((seg) => seg.startsWith('.'))) { res.writeHead(404).end(); return; }
     const file = path.normalize(path.join(WEB_ROOT, rel));
     if (!file.startsWith(WEB_ROOT + path.sep)) { res.writeHead(404).end(); return; }
-    if (rel === '/nexodeck-ca.crt') { res.writeHead(200, { 'Content-Type': 'application/x-x509-ca-cert' }); res.end(ctx.pki.caDer); return; }
+    if (rel === '/brepodeck-ca.crt') { res.writeHead(200, { 'Content-Type': 'application/x-x509-ca-cert' }); res.end(ctx.pki.caDer); return; }
     fs.stat(file, (err, st) => {
       if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }).end('No encontrado'); return; }
       const tag = `"${st.size.toString(36)}-${st.mtimeMs.toString(36)}"`;

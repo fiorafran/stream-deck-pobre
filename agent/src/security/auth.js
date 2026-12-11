@@ -151,6 +151,11 @@ export class Auth extends EventEmitter {
     return { nonce, agentId: this.agentId, expiresIn: CHALLENGE_TTL / 1000 };
   }
 
+  /** Firma sobre «BREPO-<tipo>-v1|…». Acepta también el prefijo del nombre anterior (NEXO-) para clientes aún no recargados. */
+  #verifyTagged(device, kind, tail, sig) {
+    return this.#verifySig(device, `BREPO-${kind}-v1|${tail}`, sig) || this.#verifySig(device, `NEXO-${kind}-v1|${tail}`, sig);
+  }
+
   #verifySig(device, message, signatureB64u) {
     try {
       const key = crypto.createPublicKey({ key: device.publicJwk, format: 'jwk' });
@@ -163,8 +168,8 @@ export class Auth extends EventEmitter {
     this.#challenges.delete(nonce); // un solo uso, pase lo que pase
     const device = this.device(deviceId);
     if (!ch || ch.exp < Date.now() || ch.deviceId !== deviceId || !device) throw new AuthError('Autenticación fallida');
-    const msg = `NEXO-AUTH-v1|${this.agentId}|${deviceId}|${nonce}`;
-    if (!this.#verifySig(device, msg, signature)) throw new AuthError('Autenticación fallida');
+    const tail = `${this.agentId}|${deviceId}|${nonce}`;
+    if (!this.#verifyTagged(device, 'AUTH', tail, signature)) throw new AuthError('Autenticación fallida');
 
     const mine = [...this.#sessions.entries()].filter(([, s]) => s.deviceId === deviceId).sort((a, b) => a[1].created - b[1].created);
     while (mine.length >= MAX_SESSIONS_PER_DEVICE) this.#sessions.delete(mine.shift()[0]);
@@ -205,8 +210,8 @@ export class Auth extends EventEmitter {
     const c = this.#confirms.get(id);
     this.#confirms.delete(id);
     if (!c || c.exp < Date.now() || c.deviceId !== device.id) throw new AuthError('Confirmación caducada o inválida', 403);
-    const msg = `NEXO-CONFIRM-v1|${this.agentId}|${device.id}|${c.id}|${c.nonce}|${c.actionId}|${c.paramsHash}`;
-    if (!this.#verifySig(device, msg, signature)) throw new AuthError('Firma de confirmación inválida', 403);
+    const tail = `${this.agentId}|${device.id}|${c.id}|${c.nonce}|${c.actionId}|${c.paramsHash}`;
+    if (!this.#verifyTagged(device, 'CONFIRM', tail, signature)) throw new AuthError('Firma de confirmación inválida', 403);
     return c;
   }
 

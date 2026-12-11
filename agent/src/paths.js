@@ -9,8 +9,21 @@ export const WEB_ROOT = path.resolve(AGENT_ROOT, '..', 'web');
 export const SCRIPTS_DIR = path.join(AGENT_ROOT, 'scripts');
 export const TOOLS_DIR = path.join(AGENT_ROOT, 'tools');
 
-export const DATA_DIR = process.env.NEXO_DATA
-  || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'NexoDeck');
+const LOCAL = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+
+/** Carpeta de datos. Si sólo existe la del nombre anterior (NexoDeck) se renombra; si no se puede (archivos abiertos), se sigue usando. */
+function resolveDataDir() {
+  if (process.env.BREPO_DATA) return process.env.BREPO_DATA;
+  const dir = path.join(LOCAL, 'BrepoDeck'), legacy = path.join(LOCAL, 'NexoDeck');
+  if (!fs.existsSync(dir) && fs.existsSync(legacy)) {
+    try { fs.renameSync(legacy, dir); console.log(`[datos] Carpeta migrada: ${legacy} → ${dir}`); } catch (e) {
+      console.warn(`[datos] No se pudo renombrar ${legacy} (${e.code}); se usa tal cual. Cierra lo que la tenga abierta y reinicia.`);
+      return legacy;
+    }
+  }
+  return dir;
+}
+export const DATA_DIR = resolveDataDir();
 
 export const dataPath = (...p) => path.join(DATA_DIR, ...p);
 

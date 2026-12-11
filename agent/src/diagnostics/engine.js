@@ -44,7 +44,7 @@ export class DiagnosticsEngine {
 
   constructor({ alerts, telemetry, audit, expectedPorts = [] }) {
     this.alerts = alerts; this.telemetry = telemetry; this.audit = audit;
-    // Puertos propios de NexoDeck y de LHM (bloqueado por firewall): no son «nuevos» ni sospechosos.
+    // Puertos propios de BrepoDeck y de LHM (bloqueado por firewall): no son «nuevos» ni sospechosos.
     this.expected = new Set(expectedPorts.map((k) => k.toLowerCase())); // «proceso:puerto»
     this.#portsBaseline = readJson(dataPath('ports-baseline.json'), null);
     this.sessions = readJson(dataPath('game-sessions.json'), []);

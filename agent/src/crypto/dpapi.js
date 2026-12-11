@@ -6,20 +6,24 @@ const SCRIPT = [
   "$ErrorActionPreference='Stop'",
   'Add-Type -AssemblyName System.Security',
   '$in=[Console]::In.ReadToEnd().Trim()',
-  "$ent=[Text.Encoding]::UTF8.GetBytes('NexoDeck.secrets.v1')",
+  "$ent=[Text.Encoding]::UTF8.GetBytes($env:BREPO_DPAPI_ENT)",
   '$b=[Convert]::FromBase64String($in)',
-  "if($env:NEXO_DPAPI_MODE -eq 'protect'){ $o=[Security.Cryptography.ProtectedData]::Protect($b,$ent,'CurrentUser') } else { $o=[Security.Cryptography.ProtectedData]::Unprotect($b,$ent,'CurrentUser') }",
+  "if($env:BREPO_DPAPI_MODE -eq 'protect'){ $o=[Security.Cryptography.ProtectedData]::Protect($b,$ent,'CurrentUser') } else { $o=[Security.Cryptography.ProtectedData]::Unprotect($b,$ent,'CurrentUser') }",
   '[Console]::Out.Write([Convert]::ToBase64String($o))',
 ].join('; ');
 
-function run(mode, buf) {
+// Entropía propia (no secreta). LEGACY_ENTROPY: la del nombre anterior del proyecto, sólo para leer secretos antiguos.
+const ENTROPY = 'BrepoDeck.secrets.v1';
+const LEGACY_ENTROPY = 'NexoDeck.secrets.v1';
+
+function run(mode, buf, entropy = ENTROPY) {
   if (process.platform !== 'win32') {
     console.warn('[dpapi] Plataforma no Windows: secretos SIN cifrar (sólo desarrollo).');
     return Promise.resolve(buf);
   }
   return new Promise((resolve, reject) => {
     const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SCRIPT], {
-      windowsHide: true, env: { ...process.env, NEXO_DPAPI_MODE: mode },
+      windowsHide: true, env: { ...process.env, BREPO_DPAPI_MODE: mode, BREPO_DPAPI_ENT: entropy },
     });
     let out = '', err = '';
     ps.stdout.on('data', (d) => (out += d));
@@ -35,3 +39,9 @@ function run(mode, buf) {
 
 export const protect = (buf) => run('protect', buf);
 export const unprotect = (buf) => run('unprotect', buf);
+/** Descifra con la entropía actual y, si falla, con la anterior. legacy=true indica que hay que volver a cifrar. */
+export async function unprotectAny(buf) {
+  try { return { plain: await run('unprotect', buf), legacy: false }; } catch (e) {
+    try { return { plain: await run('unprotect', buf, LEGACY_ENTROPY), legacy: true }; } catch { throw e; }
+  }
+}

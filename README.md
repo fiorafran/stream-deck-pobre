@@ -1,9 +1,9 @@
-# NexoDeck
+# BrepoDeck
 
-Convierte un móvil Android (probado con Moto G5) en una **estación de mando** para tu PC Windows: Stream Deck táctil, monitor de hardware en tiempo real, diagnóstico inteligente, lanzador de juegos, mercados, agenda y asistente. Todo es local, cifrado y sin costes.
+Convierte un móvil Android en una **estación de mando** para tu PC Windows: Stream Deck táctil, monitor de hardware en tiempo real, diagnóstico inteligente, lanzador de juegos, mercados, agenda y asistente. Todo es local, cifrado y sin costes.
 
 ```
- Moto G5 (PWA)  ──TLS 1.2+ · USB (adb reverse) / Wi-Fi / LAN──►  Agente Node.js (PC)
+ Móvil (PWA)    ──TLS 1.2+ · USB (adb reverse) / Wi-Fi / LAN──►  Agente Node.js (PC)
   clave ECDSA no extraíble                                      ├─ sampler.ps1  (telemetría, sólo lectura)
   firma desafíos y confirmaciones                               ├─ actuator.ps1 (operaciones cerradas)
                                                                 └─ CA local, DPAPI, auditoría encadenada
@@ -36,7 +36,7 @@ Detalles en [docs/SEGURIDAD.md](docs/SEGURIDAD.md) y [docs/ARQUITECTURA.md](docs
    - arranca el agente con el emparejamiento abierto.
 3. En el móvil, abre la dirección que muestra la consola, instala la CA y escanea el QR (o escribe el PIN). Detalles en [docs/INSTALACION.md](docs/INSTALACION.md).
 
-Para desinstalar: `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall` (quita tareas y reglas; tus datos quedan en `%LOCALAPPDATA%\NexoDeck`).
+Para desinstalar: `powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall` (quita tareas y reglas; tus datos quedan en `%LOCALAPPDATA%\BrepoDeck`).
 
 Cada instalación es independiente: genera su propia CA, sus claves y su registro de auditoría. Nada sale de tu red.
 

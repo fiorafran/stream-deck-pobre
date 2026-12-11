@@ -13,7 +13,7 @@ async function probe(base, timeout = 1800) {
   try {
     const r = await fetch(`${base}/api/hello`, { signal: ctl.signal, cache: 'no-store' });
     const j = await r.json();
-    return j.app === 'nexodeck' ? { base, ...j, ms: Math.round(performance.now() - t0) } : null;
+    return j.app === 'brepodeck' ? { base, ...j, ms: Math.round(performance.now() - t0) } : null;
   } catch { return null; } finally { clearTimeout(t); }
 }
 
@@ -103,7 +103,7 @@ export class Agent extends EventTarget {
       const post = (p, body) => fetch(`${this.base}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(ok);
       const ch = await post('/api/auth/challenge', { deviceId });
       if (ch.agentId !== agentId) throw new Error('El PC no coincide con el emparejado (posible suplantación)');
-      const signature = await signText(`NEXO-AUTH-v1|${agentId}|${deviceId}|${ch.nonce}`);
+      const signature = await signText(`BREPO-AUTH-v1|${agentId}|${deviceId}|${ch.nonce}`);
       const s = await post('/api/auth/session', { deviceId, nonce: ch.nonce, signature });
       this.token = s.token;
       this.cfg = { ...this.cfg, endpoints: s.endpoints, lastBase: this.base };
@@ -144,7 +144,7 @@ export class Agent extends EventTarget {
 
   async confirm(c) {
     const { deviceId, agentId } = this.cfg;
-    const signature = await signText(`NEXO-CONFIRM-v1|${agentId}|${deviceId}|${c.id}|${c.nonce}|${c.actionId}|${c.paramsHash}`);
+    const signature = await signText(`BREPO-CONFIRM-v1|${agentId}|${deviceId}|${c.id}|${c.nonce}|${c.actionId}|${c.paramsHash}`);
     return this.post('/api/actions/confirm', { id: c.id, signature });
   }
 

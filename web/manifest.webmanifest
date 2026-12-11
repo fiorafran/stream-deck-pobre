@@ -1,6 +1,6 @@
 {
-  "name": "NexoDeck",
-  "short_name": "NexoDeck",
+  "name": "BrepoDeck",
+  "short_name": "BrepoDeck",
   "description": "Estación de mando segura para tu PC: Stream Deck, monitor de hardware y centro de información.",
   "start_url": "/#/dashboard",
   "scope": "/",

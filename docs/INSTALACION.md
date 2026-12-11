@@ -1,4 +1,4 @@
-# Instalación de NexoDeck
+# Instalación de BrepoDeck
 
 Todo es gratuito y open source. Nada abre puertos a Internet: el agente sólo acepta clientes de la red local (o por USB) y sólo dispositivos emparejados.
 
@@ -18,7 +18,7 @@ Todo es gratuito y open source. Nada abre puertos a Internet: el agente sólo ac
    ```
 
    `--ignore-scripts` evita ejecutar scripts de terceros durante la instalación. La única dependencia es `qrcode`.
-3. El primer arranque crea, en `%LOCALAPPDATA%\NexoDeck` (con permisos sólo para tu usuario):
+3. El primer arranque crea, en `%LOCALAPPDATA%\BrepoDeck` (con permisos sólo para tu usuario):
    - una **CA local** propia (ECDSA P-256, restringida por *Name Constraints* a IPs privadas y `localhost`),
    - el certificado TLS del servidor (se vuelve a emitir solo si cambia tu IP),
    - `secrets.bin`, cifrado con **DPAPI** de tu usuario (claves privadas, clave de auditoría, URLs de calendario).
@@ -61,17 +61,23 @@ node src/cli.js lhm-setup
 
 ### Arranque automático (opcional)
 
-El instalador crea la tarea `\NexoDeck\Agente` («Al iniciar sesión», con tu usuario y **sin** privilegios elevados, que no necesita), que abre el agente en una ventana minimizada. Para hacerlo a mano, crea una tarea igual que ejecute `node <carpeta>\agent\src\cli.js start`.
+El instalador crea la tarea `\BrepoDeck\Agente` («Al iniciar sesión», con tu usuario y **sin** privilegios elevados, que no necesita), que abre el agente en una ventana minimizada. Para hacerlo a mano, crea una tarea igual que ejecute `node <carpeta>\agent\src\cli.js start`.
 
-## 2. Moto G5 (Android)
+## 2. Móvil (Android)
 
 ### 2.1 Instalar la CA local (una vez)
 
-Mientras la ventana de emparejamiento está abierta, el agente sirve la CA por HTTP en `http://<IP-del-PC>:8080` (sólo durante esos 3 minutos).
+Sin este paso Chrome muestra «La conexión no es privada» y, aunque pulses *Continuar*, el aviso vuelve cada cierto tiempo y la app no se puede instalar.
 
-1. En el móvil abre esa dirección con Chrome y descarga `nexodeck-ca.crt`.
+Pulsa **P** en la consola del agente: mientras la ventana de emparejamiento está abierta (3 minutos), el agente sirve la CA por HTTP en `http://<IP-del-PC>:8080`.
+
+1. En el móvil abre esa dirección con Chrome y descarga `brepodeck-ca.crt`.
 2. **Compara la huella SHA-256** que muestra la página con la de la consola del PC. Si no coincide, no la instales.
-3. Ajustes → Seguridad → Cifrado y credenciales → **Instalar desde almacenamiento** → *Certificado de CA*.
+3. Ajustes → Seguridad → Cifrado y credenciales → **Instalar desde almacenamiento** → elige `brepodeck-ca.crt`.
+4. Ponle un nombre y, en **Uso de credenciales**, elige **VPN y aplicaciones** (en Android 11+: *Certificado de CA*). ⚠️ Si eliges **Wi-Fi**, Android la guarda sólo para redes Wi-Fi y Chrome la ignora.
+5. Comprueba que aparece en *Cifrado y credenciales → Credenciales de confianza → pestaña Usuario*. Cierra Chrome del todo (desde Recientes) y vuelve a abrirlo.
+
+Android pide tener un bloqueo de pantalla (PIN, patrón o contraseña) para instalar certificados, y puede mostrar el aviso «la red podría estar supervisada»: es el mensaje estándar cuando hay una CA de usuario.
 
 La CA sólo puede firmar certificados para IPs privadas y `localhost`. Aunque alguien la robara, no serviría para suplantar sitios de Internet.
 
@@ -80,7 +86,8 @@ La CA sólo puede firmar certificados para IPs privadas y `localhost`. Aunque al
 1. Abre en Chrome la URL `https://<IP-del-PC>:8443` (o escanea el QR de la consola: lleva el token en el fragmento `#pair=…`, que nunca viaja al servidor).
 2. Si no usas QR, pulsa **Emparejar** e introduce el PIN.
 3. El móvil genera una clave **ECDSA no extraíble** (WebCrypto + IndexedDB). A partir de aquí cada sesión se abre firmando un desafío de un solo uso.
-4. Menú de Chrome → **Instalar aplicación** (o *Añadir a pantalla de inicio*).
+4. Menú de Chrome → **Instalar aplicación** (o *Agregar a la pantalla principal*).
+   - **Android 8.x:** Chrome genera una app con código para Android 9+ que se cierra al abrirla («BrepoDeck se detuvo»). Desinstálala y usa un acceso directo: si el icono lleva la insignia de Chrome funciona bien, y la pantalla completa también.
 5. **Pantalla completa**: al primer toque la app oculta las barras de Chrome y de Android y fija el modo horizontal. Si sales con el gesto de atrás, vuelve a entrar con el siguiente toque. El botón ⛶ de la barra superior la activa o la desactiva, y en *Ajustes → Apariencia* puedes dejarla sólo manual.
 
 ### 2.3 Conexión por USB (opcional, la más robusta)
@@ -98,7 +105,7 @@ La PWA prueba primero USB, luego las direcciones conocidas y por último busca e
 | Temperaturas, voltajes, ventiladores, potencia | **LibreHardwareMonitor** | Ver el apartado 3.1. Sin él se ven carga, frecuencias, RAM, discos, red y GPU. |
 | FPS, 1 % low y frametime | **Intel PresentMon** (consola) | Copia `PresentMon*.exe` en `agent\tools\`. Necesita que el agente se ejecute como administrador. Si no, los FPS quedan desactivados. |
 | RGB | **OpenRGB** | Activa *SDK Server* (127.0.0.1:6742). Los perfiles se guardan en OpenRGB y se cargan desde el móvil. |
-| Perfiles de ventiladores | **FanControl** | Guarda configuraciones como `silencio.json` / `gaming.json` y ajusta `fanProfiles` en `%LOCALAPPDATA%\NexoDeck\config.json`. |
+| Perfiles de ventiladores | **FanControl** | Guarda configuraciones como `silencio.json` / `gaming.json` y ajusta `fanProfiles` en `%LOCALAPPDATA%\BrepoDeck\config.json`. |
 | Calendario | Enlace **ICS** privado (Google, Outlook, Nextcloud…) | `node src/cli.js ics-add`. La URL se guarda cifrada con DPAPI. |
 
 ### 3.1 LibreHardwareMonitor (sensores)
@@ -111,8 +118,8 @@ node src/cli.js lhm-setup
 `lhm-setup` pide **una vez** permiso de administrador (UAC) y:
 
 - configura LHM para arrancar minimizado en la bandeja, con su servidor web en el puerto 8085 y **autenticación** con un token aleatorio;
-- crea la regla de firewall **«NexoDeck: bloquear LHM desde la red»**: LHM 0.9.x no permite escuchar sólo en 127.0.0.1, así que el puerto queda bloqueado para cualquier equipo de la red (el agente lo lee por loopback, que no pasa por el firewall);
-- registra la tarea programada `\NexoDeck\LibreHardwareMonitor`, que lo inicia al entrar en Windows con privilegios elevados y sin aviso UAC (necesita el driver PawnIO, que winget instala como dependencia).
+- crea la regla de firewall **«BrepoDeck: bloquear LHM desde la red»**: LHM 0.9.x no permite escuchar sólo en 127.0.0.1, así que el puerto queda bloqueado para cualquier equipo de la red (el agente lo lee por loopback, que no pasa por el firewall);
+- registra la tarea programada `\BrepoDeck\LibreHardwareMonitor`, que lo inicia al entrar en Windows con privilegios elevados y sin aviso UAC (necesita el driver PawnIO, que winget instala como dependencia).
 
 Desde la versión 0.9.5, LHM ya no publica WMI: el agente lee `http://127.0.0.1:8085/data.json` y toma las credenciales del propio `LibreHardwareMonitor.config`, que sólo tu usuario puede leer. Para deshacerlo, borra la tarea y la regla de firewall y desinstala con `winget uninstall LibreHardwareMonitor.LibreHardwareMonitor`.
 
@@ -120,21 +127,23 @@ Los datos de tiempo (Open-Meteo), cripto (CoinGecko) y bolsa (Yahoo Finance) no 
 
 ## 4. Macros
 
-Las macros se editan **sólo en el PC**, en `%LOCALAPPDATA%\NexoDeck\macros.json` (se crea un ejemplo). Cada paso es uno de estos tipos: `keys` (combinación de teclas), `text`, `delay` (ms), `media`, `launch` (ID del lanzador) o una acción de la lista blanca con sus `params`. El agente valida el archivo al cargarlo y rechaza pasos desconocidos. Desde el móvil sólo se pueden **ejecutar**.
+Las macros se editan **sólo en el PC**, en `%LOCALAPPDATA%\BrepoDeck\macros.json` (se crea un ejemplo). Cada paso es uno de estos tipos: `keys` (combinación de teclas), `text`, `delay` (ms), `media`, `launch` (ID del lanzador) o una acción de la lista blanca con sus `params`. El agente valida el archivo al cargarlo y rechaza pasos desconocidos. Desde el móvil sólo se pueden **ejecutar**.
 
 ## 5. Desarrollo
 
 - Pruebas extremo a extremo (agente aislado en 18443, móvil simulado): `npm test` en `agent\`.
 - Interfaz en el navegador de escritorio sin instalar la CA (sólo desarrollo, escucha en 127.0.0.1):
-  `node tools/dev-server.mjs <NEXO_DATA> 8443 5199` y abre `http://localhost:5199`.
-- Variable `NEXO_DATA` para usar otra carpeta de datos.
+  `node tools/dev-server.mjs <BREPO_DATA> 8443 5199` y abre `http://localhost:5199`.
+- Variable `BREPO_DATA` para usar otra carpeta de datos.
 
 ## 6. Resolución de problemas
 
 | Síntoma | Solución |
 |---|---|
 | El móvil no encuentra el PC | Misma red, perfil *Privado*, regla de cortafuegos, o usa USB. |
-| «Conexión no privada» | Falta la CA en el móvil, o cambiaste de PC (`reset-pki` crea otra CA y hay que reinstalarla). |
+| «Conexión no privada» | Falta la CA en el móvil, se instaló como **Wi-Fi** en vez de *VPN y aplicaciones* (apartado 2.1), o cambiaste de PC (`reset-pki` crea otra CA y hay que reinstalarla). |
+| «BrepoDeck se detuvo» al abrir la app instalada | Android 8.x: ver el apartado 2.2, paso 4. |
+| Venía de NexoDeck | El agente migra solo `%LOCALAPPDATA%\NexoDeck` a `BrepoDeck` (con el agente cerrado) y el móvil conserva el emparejamiento. La CA instalada en el móvil sigue llamándose «NexoDeck Local CA» y es válida. Para renombrar la tarea de LibreHardwareMonitor, repite `node src/cli.js lhm-setup`. |
 | No hay temperaturas | LibreHardwareMonitor no está abierto como administrador. |
 | «Sesión caducada» | Normal tras 15 min o al cambiar de IP. Se renueva sola con la clave del dispositivo. |
 | Móvil perdido | `node src/cli.js revoke <id>` o tecla R. El efecto es inmediato. |

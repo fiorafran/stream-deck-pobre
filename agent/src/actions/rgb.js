@@ -78,7 +78,7 @@ export class OpenRgb {
     try {
       const v = Buffer.alloc(4); v.writeUInt32LE(PROTO);
       await c.request(0, PKT.PROTOCOL_VERSION, v);
-      c.send(0, PKT.SET_CLIENT_NAME, Buffer.from('NexoDeck\0'));
+      c.send(0, PKT.SET_CLIENT_NAME, Buffer.from('BrepoDeck\0'));
       return await fn(c);
     } finally { c.close(); }
   }

@@ -20,7 +20,7 @@ export class FpsMonitor {
 
   constructor({ presentMonPath, args }) {
     this.exe = findPresentMon(presentMonPath);
-    this.args = args ?? ['--output_stdout', '--stop_existing_session', '--session_name', 'NexoDeckFPS', '--no_console_stats'];
+    this.args = args ?? ['--output_stdout', '--stop_existing_session', '--session_name', 'BrepoDeckFPS', '--no_console_stats'];
   }
 
   start() {

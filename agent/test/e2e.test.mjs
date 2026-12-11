@@ -11,7 +11,7 @@ import https from 'node:https';
 import { webcrypto as wc } from 'node:crypto';
 
 const PORT = 18443, BPORT = 18080;
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-e2e-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'brepo-e2e-'));
 const ROOT = path.resolve(import.meta.dirname, '..');
 let agent, out = '', ca, keys, deviceId, agentId, token;
 
@@ -36,7 +36,7 @@ const sign = async (msg) => b64u(await wc.subtle.sign({ name: 'ECDSA', hash: 'SH
 async function login() {
   token = null;
   const ch = await req('POST', '/api/auth/challenge', { body: { deviceId } });
-  const sig = await sign(`NEXO-AUTH-v1|${agentId}|${deviceId}|${ch.body.nonce}`);
+  const sig = await sign(`BREPO-AUTH-v1|${agentId}|${deviceId}|${ch.body.nonce}`);
   const s = await req('POST', '/api/auth/session', { body: { deviceId, nonce: ch.body.nonce, signature: sig } });
   assert.equal(s.status, 200, JSON.stringify(s.body));
   token = s.body.token;
@@ -45,7 +45,7 @@ async function login() {
 
 before(async () => {
   fs.writeFileSync(path.join(DATA, 'config.json'), JSON.stringify({ port: PORT, bootstrapPort: BPORT }));
-  agent = spawn(process.execPath, ['src/cli.js', 'start', '--pair'], { cwd: ROOT, env: { ...process.env, NEXO_DATA: DATA } });
+  agent = spawn(process.execPath, ['src/cli.js', 'start', '--pair'], { cwd: ROOT, env: { ...process.env, BREPO_DATA: DATA } });
   agent.stdout.on('data', (d) => (out += d));
   agent.stderr.on('data', (d) => (out += d));
   const t0 = Date.now();
@@ -92,9 +92,9 @@ test('sin sesión → 401; JSON con campos extra → 400', async () => {
 
 test('emparejamiento con PIN + clave ECDSA no extraíble', async () => {
   const jwk = await wc.subtle.exportKey('jwk', keys.publicKey);
-  const bad = await req('POST', '/api/pair', { body: { method: 'pin', secret: '000001' === pin() ? '000002' : '000001', deviceName: 'Moto G5', publicJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } } });
+  const bad = await req('POST', '/api/pair', { body: { method: 'pin', secret: '000001' === pin() ? '000002' : '000001', deviceName: 'Android', publicJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } } });
   assert.equal(bad.status, 401);
-  const r = await req('POST', '/api/pair', { body: { method: 'pin', secret: pin(), deviceName: 'Moto G5', publicJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } } });
+  const r = await req('POST', '/api/pair', { body: { method: 'pin', secret: pin(), deviceName: 'Android', publicJwk: { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } } });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   deviceId = r.body.deviceId;
   assert.ok(r.body.endpoints.includes(`https://localhost:${PORT}`));
@@ -105,7 +105,7 @@ test('emparejamiento con PIN + clave ECDSA no extraíble', async () => {
 test('autenticación por desafío firmado; el nonce no se puede reutilizar', async () => {
   const nonce = await login();
   const saved = token; token = null;
-  const replay = await req('POST', '/api/auth/session', { body: { deviceId, nonce, signature: await sign(`NEXO-AUTH-v1|${agentId}|${deviceId}|${nonce}`) } });
+  const replay = await req('POST', '/api/auth/session', { body: { deviceId, nonce, signature: await sign(`BREPO-AUTH-v1|${agentId}|${deviceId}|${nonce}`) } });
   assert.equal(replay.status, 401);
   token = saved;
 });
@@ -114,7 +114,7 @@ test('firma de otra clave rechazada', async () => {
   const other = await wc.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const saved = token; token = null;
   const ch = await req('POST', '/api/auth/challenge', { body: { deviceId } });
-  const sig = b64u(await wc.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, other.privateKey, new TextEncoder().encode(`NEXO-AUTH-v1|${agentId}|${deviceId}|${ch.body.nonce}`)));
+  const sig = b64u(await wc.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, other.privateKey, new TextEncoder().encode(`BREPO-AUTH-v1|${agentId}|${deviceId}|${ch.body.nonce}`)));
   assert.equal((await req('POST', '/api/auth/session', { body: { deviceId, nonce: ch.body.nonce, signature: sig } })).status, 401);
   token = saved;
 });
@@ -196,7 +196,7 @@ test('fuerza bruta: bloqueo progresivo de /api/auth/session', async () => {
 });
 
 test('revocación inmediata', async () => {
-  const r = spawn(process.execPath, ['src/cli.js', 'revoke', deviceId], { cwd: ROOT, env: { ...process.env, NEXO_DATA: DATA } });
+  const r = spawn(process.execPath, ['src/cli.js', 'revoke', deviceId], { cwd: ROOT, env: { ...process.env, BREPO_DATA: DATA } });
   await new Promise((res) => r.on('exit', res));
   let s;
   for (let i = 0; i < 20; i++) { s = await req('GET', '/api/telemetry'); if (s.status === 401) break; await new Promise((x) => setTimeout(x, 300)); }

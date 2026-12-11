@@ -1,13 +1,13 @@
-# NexoDeck — Arquitectura
+# BrepoDeck — Arquitectura
 
-> Convierte un Motorola Moto G5 (Android 8.1, 2 GB RAM, 1080×1920) en una estación de mando
+> Convierte un móvil Android (desde Android 8, también gama baja) en una estación de mando
 > segura para un PC con Windows: Stream Deck + monitor de hardware + centro de información.
 
 ## 1. Visión general
 
 ```
 ┌──────────────────────── PC Windows ─────────────────────────────┐
-│  NexoDeck Agent (Node.js ≥ 20, 1 dependencia: qrcode)           │
+│  BrepoDeck Agent (Node.js ≥ 20, 1 dependencia: qrcode)           │
 │                                                                  │
 │  ┌─────────────┐  JSON lines  ┌───────────────────────────────┐ │
 │  │ sampler.ps1 │────────────▶ │ Telemetría  → Historial (1 h) │ │
@@ -28,7 +28,7 @@
 └──────────────────────────────────────────────┼──────────────────┘
                      USB (adb reverse) │ Wi-Fi │ LAN
 ┌──────────────────────────────────────┴──────────────────────────┐
-│ Moto G5 — PWA NexoDeck (Chrome, sin framework, sin build)        │
+│ Móvil — PWA BrepoDeck (Chrome, sin framework, sin build)          │
 │  • Clave ECDSA P-256 no extraíble (WebCrypto + IndexedDB)        │
 │  • Descubrimiento: USB → últimas IP → escaneo de subred /24      │
 │  • Widgets, Deck, Launcher, Mercados, Agenda, Diagnóstico,       │
@@ -84,7 +84,7 @@
 ## 5. Bajo consumo
 - Muestreo 1 s con clientes conectados, 5 s sin ellos (el detector de anomalías sigue activo).
 - La PWA corta el stream cuando la pantalla está oculta, usa `requestAnimationFrame` sólo al dibujar,
-  sin `backdrop-filter` por defecto (costoso en Adreno 505) y respeta `prefers-reduced-motion` y batería baja.
+  sin `backdrop-filter` por defecto (costoso en GPUs de móviles modestos) y respeta `prefers-reduced-motion` y batería baja.
 
 ## 6. Extensibilidad
 - Nueva acción: añadir una entrada a `actions/registry.js` (id, scope, esquema, `critical`, `run`).

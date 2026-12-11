@@ -1,7 +1,7 @@
 // Almacén de secretos: un único blob JSON cifrado con DPAPI (secrets.bin).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { protect, unprotect } from './dpapi.js';
+import { protect, unprotectAny } from './dpapi.js';
 import { dataPath } from '../paths.js';
 
 export class SecretStore {
@@ -10,8 +10,9 @@ export class SecretStore {
 
   async load() {
     if (!fs.existsSync(this.#file)) { this.#data = {}; return this; }
-    const plain = await unprotect(fs.readFileSync(this.#file));
+    const { plain, legacy } = await unprotectAny(fs.readFileSync(this.#file));
     this.#data = JSON.parse(plain.toString('utf8'));
+    if (legacy) await this.#save(); // migración: se vuelve a cifrar con la entropía actual
     return this;
   }
 
@@ -19,6 +20,10 @@ export class SecretStore {
 
   async set(k, v) {
     if (v === undefined) delete this.#data[k]; else this.#data[k] = v;
+    await this.#save();
+  }
+
+  async #save() {
     const blob = await protect(Buffer.from(JSON.stringify(this.#data), 'utf8'));
     const tmp = `${this.#file}.tmp`;
     fs.writeFileSync(tmp, blob, { mode: 0o600 });

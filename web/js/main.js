@@ -154,7 +154,7 @@ agent.addEventListener('ev:alert', (e) => {
   const kind = a.severity === 'crit' ? 'err' : a.severity === 'warn' ? 'warn' : 'info';
   toast(a.title, { body: a.detail ?? '', kind, ms: a.severity === 'crit' ? 10000 : 5000 });
   if (a.severity !== 'info') vibrate(a.severity === 'crit' ? [200, 100, 200, 100, 200] : [80, 60, 80]);
-  if (document.hidden && Notification?.permission === 'granted') navigator.serviceWorker?.ready.then((r) => r.showNotification(`NexoDeck · ${a.title}`, { body: a.detail ?? '', tag: a.key, icon: '/icons/icon-192.png' }));
+  if (document.hidden && Notification?.permission === 'granted') navigator.serviceWorker?.ready.then((r) => r.showNotification(`BrepoDeck · ${a.title}`, { body: a.detail ?? '', tag: a.key, icon: '/icons/icon-192.png' }));
 });
 agent.addEventListener('ev:profile', (e) => { store.setProfile(e.detail.profile); });
 agent.addEventListener('ev:revoked', () => { agent.stopStream(); showFatal('Este dispositivo ha sido revocado en el PC.', true); });

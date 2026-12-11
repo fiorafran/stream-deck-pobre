@@ -52,11 +52,11 @@ export function renderSettings(main, { applyPrefs, onForget }) {
   </div></div>`;
 
   $('#fx', view).value = p.effects; $('#awake', view).value = p.keepAwake ? '1' : '0'; $('#tts', view).value = p.tts ? '1' : '0'; $('#fsPref', view).value = p.fullscreen === false ? '0' : '1';
-  $('#hap', view).value = localStorage.getItem('nexo.haptics') === 'false' ? '0' : '1';
+  $('#hap', view).value = localStorage.getItem('brepo.haptics') === 'false' ? '0' : '1';
   const savePrefs = () => {
     p.effects = $('#fx', view).value; p.ambientMin = Math.max(0, Math.min(120, Number($('#amb', view).value) || 0));
     p.keepAwake = $('#awake', view).value === '1'; p.tts = $('#tts', view).value === '1'; p.fullscreen = $('#fsPref', view).value === '1';
-    localStorage.setItem('nexo.haptics', $('#hap', view).value === '1' ? 'true' : 'false');
+    localStorage.setItem('brepo.haptics', $('#hap', view).value === '1' ? 'true' : 'false');
     store.save(); applyPrefs();
   };
   $$('#fx, #amb, #awake, #tts, #hap', view).forEach((x) => (x.onchange = savePrefs));

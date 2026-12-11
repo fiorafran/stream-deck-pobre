@@ -1,17 +1,49 @@
 // Guarda el par de claves ECDSA del dispositivo en IndexedDB. La clave privada es NO EXTRAÍBLE:
 // ni este código ni un atacante con acceso a la página puede exportarla; sólo usarla para firmar.
-const DB = 'nexodeck', STORE = 'keys';
+const DB = 'brepodeck', STORE = 'keys';
+const LEGACY_DB = 'nexodeck'; // nombre anterior del proyecto
 
-function open() {
+function open(name = DB) {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
+    const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE);
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
 
+// Copia las claves de la base anterior (los CryptoKey no extraíbles se clonan sin exportarse) y la borra.
+// Sólo se borra si la copia terminó bien; si falla, se reintenta en la próxima carga.
+let migration;
+function migrate() {
+  return (migration ??= (async () => {
+    try {
+      const dbs = await indexedDB.databases?.();
+      if (!dbs?.some((d) => d.name === LEGACY_DB)) return;
+      const old = await open(LEGACY_DB);
+      const entries = await new Promise((res, rej) => {
+        const out = [], t = old.transaction(STORE), c = t.objectStore(STORE).openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur) { out.push([cur.key, cur.value]); cur.continue(); } };
+        t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+      });
+      old.close();
+      const db = await open();
+      await new Promise((res, rej) => {
+        const t = db.transaction(STORE, 'readwrite'), s = t.objectStore(STORE);
+        for (const [k, v] of entries) {
+          const r = s.add(v, k); // no pisa una clave nueva si ya existe
+          r.onerror = (e) => { e.preventDefault(); e.stopPropagation(); };
+        }
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+      db.close();
+      indexedDB.deleteDatabase(LEGACY_DB);
+    } catch (e) { console.warn('[keystore] migración', e); }
+  })());
+}
+
 async function tx(mode, fn) {
+  await migrate();
   const db = await open();
   return new Promise((res, rej) => {
     const t = db.transaction(STORE, mode);

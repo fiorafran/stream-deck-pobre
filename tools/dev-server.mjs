@@ -2,7 +2,7 @@
 // Permite probar la interfaz en un navegador de escritorio sin instalar la CA. Escucha únicamente en 127.0.0.1.
 import http from 'node:http'; import https from 'node:https'; import fs from 'node:fs'; import path from 'node:path';
 const [,, dataDir, agentPort = '8443', port = '5199'] = process.argv;
-if (!dataDir) { console.error('Uso: node tools/dev-server.mjs <NEXO_DATA> [puertoAgente] [puertoDev]'); process.exit(1); }
+if (!dataDir) { console.error('Uso: node tools/dev-server.mjs <BREPO_DATA> [puertoAgente] [puertoDev]'); process.exit(1); }
 const ca = fs.readFileSync(path.join(dataDir, 'ca.crt'));
 const WEB = path.resolve(import.meta.dirname, '..', 'web');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };

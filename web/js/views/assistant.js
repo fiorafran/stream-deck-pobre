@@ -25,7 +25,7 @@ export function renderAssistant(main, { navigate }) {
     if (save) { history.push([who, text]); local.set('chat', history.slice(-30)); }
   };
   history.forEach(([w, t]) => add(w, t, false));
-  if (!history.length) add('bot', 'Hola 👋 Soy el asistente local de NexoDeck. Puedo consultar el estado del PC, controlar la música, abrir apps y juegos, cambiar de perfil y más. Todo se procesa en tu PC.', false);
+  if (!history.length) add('bot', 'Hola 👋 Soy el asistente local de BrepoDeck. Puedo consultar el estado del PC, controlar la música, abrir apps y juegos, cambiar de perfil y más. Todo se procesa en tu PC.', false);
 
   const speak = (t) => {
     if (!store.prefs.tts || !('speechSynthesis' in window)) return;

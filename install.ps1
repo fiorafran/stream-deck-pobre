@@ -1,5 +1,5 @@
 ﻿<#
-  NexoDeck — instalador para Windows 10/11.
+  BrepoDeck — instalador para Windows 10/11.
   Uso:  doble clic en instalar.cmd   (o)   powershell -ExecutionPolicy Bypass -File install.ps1
         -Yes        acepta todas las opciones sin preguntar
         -NoStart    no arranca el agente al terminar
@@ -10,7 +10,7 @@ param([switch]$Yes, [switch]$NoStart, [switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
 $Root  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Agent = Join-Path $Root 'agent'
-$Data  = Join-Path $env:LOCALAPPDATA 'NexoDeck'
+$Data  = Join-Path $env:LOCALAPPDATA 'BrepoDeck'
 
 function Say($t, $c = 'Cyan') { Write-Host $t -ForegroundColor $c }
 function Ok($t)   { Write-Host "  OK  $t" -ForegroundColor Green }
@@ -41,13 +41,16 @@ function Refresh-Path {
 }
 
 Write-Host ''
-Say '  ███ NexoDeck — instalación ███' 'Magenta'
+Say '  ███ BrepoDeck — instalación ███' 'Magenta'
 Write-Host ''
 
 # ───────── Desinstalar ─────────
 if ($Uninstall) {
   Say 'Quitando tareas programadas y reglas de firewall…'
   $code = Invoke-Elevated @'
+Get-ScheduledTask -TaskPath '\BrepoDeck\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
+Get-NetFirewallRule -DisplayName 'BrepoDeck*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+# Nombre anterior del proyecto
 Get-ScheduledTask -TaskPath '\NexoDeck\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
 Get-NetFirewallRule -DisplayName 'NexoDeck*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 '@
@@ -91,9 +94,9 @@ if ($profiles | Where-Object NetworkCategory -eq 'Public') {
 }
 if (Ask "Permitir los puertos $($ports[0]) y $($ports[1]) sólo desde tu red local (perfil Privado)?") {
   $code = Invoke-Elevated @"
-Get-NetFirewallRule -DisplayName 'NexoDeck (HTTPS)','NexoDeck (CA bootstrap)' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
-New-NetFirewallRule -DisplayName 'NexoDeck (HTTPS)' -Direction Inbound -Protocol TCP -LocalPort $($ports[0]) -Profile Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
-New-NetFirewallRule -DisplayName 'NexoDeck (CA bootstrap)' -Direction Inbound -Protocol TCP -LocalPort $($ports[1]) -Profile Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
+Get-NetFirewallRule -DisplayName 'BrepoDeck (HTTPS)','BrepoDeck (CA bootstrap)' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+New-NetFirewallRule -DisplayName 'BrepoDeck (HTTPS)' -Direction Inbound -Protocol TCP -LocalPort $($ports[0]) -Profile Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
+New-NetFirewallRule -DisplayName 'BrepoDeck (CA bootstrap)' -Direction Inbound -Protocol TCP -LocalPort $($ports[1]) -Profile Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
 "@
   if ($code -eq 0) { Ok 'Reglas creadas' } else { Warn 'No se pudieron crear (¿cancelaste el aviso de administrador?). Puedes repetirlo luego con: node src\cli.js firewall' }
 } else { Write-Host '  Omitido.' }
@@ -114,17 +117,17 @@ if (Ask 'Instalar y configurar LibreHardwareMonitor? (instala un driver de lectu
 
 # ───────── 5. Arranque automático ─────────
 Say '5/5  Arranque automático'
-if (Ask 'Arrancar NexoDeck al iniciar sesión? (ventana minimizada, sin privilegios de administrador)') {
+if (Ask 'Arrancar BrepoDeck al iniciar sesión? (ventana minimizada, sin privilegios de administrador)') {
   $nodeExe = (Get-Command node).Source
   $cli = Join-Path $Agent 'src\cli.js'
-  $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c start `"NexoDeck`" /min `"$nodeExe`" `"$cli`" start" -WorkingDirectory $Agent
+  $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c start `"BrepoDeck`" /min `"$nodeExe`" `"$cli`" start" -WorkingDirectory $Agent
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
   $trigger.Delay = 'PT20S'
   $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0
   try {
-    Register-ScheduledTask -TaskPath '\NexoDeck\' -TaskName 'Agente' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-    Ok 'Tarea \NexoDeck\Agente creada'
+    Register-ScheduledTask -TaskPath '\BrepoDeck\' -TaskName 'Agente' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
+    Ok 'Tarea \BrepoDeck\Agente creada'
   } catch { Warn "No se pudo crear la tarea: $($_.Exception.Message)" }
 } else { Write-Host '  Omitido.' }
 

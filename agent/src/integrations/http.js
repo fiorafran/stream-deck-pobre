@@ -12,7 +12,7 @@ export async function getJson(url, { ttlMs = 60e3, allowAnyHost = false, maxByte
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < ttlMs) return hit.v;
   try {
-    const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 NexoDeck/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+    const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 BrepoDeck/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await readLimited(res, maxBytes);
     const v = JSON.parse(text);
@@ -30,7 +30,7 @@ export async function getText(url, { ttlMs = 15 * 60e3, maxBytes = 5 * 1024 * 10
   if (u.protocol !== 'https:') throw new Error('Sólo HTTPS');
   const hit = cache.get(`T:${url}`);
   if (hit && Date.now() - hit.t < ttlMs) return hit.v;
-  const res = await fetch(u, { headers: { 'User-Agent': 'NexoDeck/1.0' }, signal: AbortSignal.timeout(10000) });
+  const res = await fetch(u, { headers: { 'User-Agent': 'BrepoDeck/1.0' }, signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const v = await readLimited(res, maxBytes);
   cache.set(`T:${url}`, { t: Date.now(), v });

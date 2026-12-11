@@ -2,13 +2,13 @@
 node_modules/
 agent/tools/
 
-# Datos locales: nunca se versionan (claves, dispositivos, auditoría viven en %LOCALAPPDATA%\NexoDeck)
+# Datos locales: nunca se versionan (claves, dispositivos, auditoría viven en %LOCALAPPDATA%\BrepoDeck)
 *.log
 *.bin
 *.pem
 *.key
 data/
-nexo-dev/
+brepo-dev/
 .env*
 
 # Sistema / editores

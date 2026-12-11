@@ -1,4 +1,4 @@
-﻿# NexoDeck sampler — proceso de SOLO LECTURA. Emite una línea JSON por ciclo en stdout.
+﻿# BrepoDeck sampler — proceso de SOLO LECTURA. Emite una línea JSON por ciclo en stdout.
 # Fuentes: contadores de rendimiento de Windows (.NET), LibreHardwareMonitor/OpenHardwareMonitor (WMI),
 # Get-Process, DriveInfo, Get-NetTCPConnection. Acepta por stdin: "interval <ms>" | "exit".
 param([int]$IntervalMs = 1000)

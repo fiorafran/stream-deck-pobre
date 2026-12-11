@@ -62,10 +62,21 @@ export const dateLong = (d) => new Date(d).toLocaleDateString('es-ES', { weekday
 export function tempClass(t, warn = 80, crit = 90) { return t >= crit ? 'crit' : t >= warn ? 'warn' : ''; }
 export function levelClass(p, warn = 80, crit = 92) { return p >= crit ? 'crit' : p >= warn ? 'warn' : ''; }
 
+// Migración del nombre anterior: claves «nexo.*» → «brepo.*» (una vez).
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (!k?.startsWith('nexo.')) continue;
+    const n = `brepo.${k.slice(5)}`;
+    if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k));
+    localStorage.removeItem(k);
+  }
+} catch { /* almacenamiento no disponible */ }
+
 export const local = {
-  get(k, d) { try { const v = localStorage.getItem(`nexo.${k}`); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { localStorage.setItem(`nexo.${k}`, JSON.stringify(v)); },
-  del(k) { localStorage.removeItem(`nexo.${k}`); },
+  get(k, d) { try { const v = localStorage.getItem(`brepo.${k}`); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { localStorage.setItem(`brepo.${k}`, JSON.stringify(v)); },
+  del(k) { localStorage.removeItem(`brepo.${k}`); },
 };
 
 export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };

@@ -1,4 +1,4 @@
-/* NexoDeck — sistema de diseño. Optimizado para Adreno 505: sin backdrop-filter por defecto,
+/* BrepoDeck — sistema de diseño. Optimizado para móviles modestos: sin backdrop-filter por defecto,
    animaciones sólo de transform/opacity, contención de layout por widget. */
 :root {
   --bg: #04060c;
@@ -81,7 +81,7 @@ body::after { /* rejilla tenue estilo HUD */
 .conn.bad::before { background: var(--crit); }
 
 /* Barra lateral pensada para el dedo: los botones ocupan todo el ancho y se reparten el alto sin huecos muertos
-   (Moto G5S en horizontal ≈ 640×360 px CSS: 8 destinos de ~43 × 60 px en vez de 44 × 44 con separaciones). */
+   (un móvil de 5–6″ en horizontal ≈ 640×360 px CSS: 8 destinos de ~43 × 60 px en vez de 44 × 44 con separaciones). */
 .rail { grid-area: rail; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 4px 4px 6px; overflow-y: auto; scrollbar-width: none; }
 .rail button { flex: 1 1 0; min-height: 40px; max-height: 58px; width: 100%; border-radius: 14px; display: grid; place-items: center; color: var(--dim); position: relative; transition: color .2s, background .2s, transform .15s var(--ease); }
 .rail button:active { transform: scale(.9); }

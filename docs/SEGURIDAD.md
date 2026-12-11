@@ -1,4 +1,4 @@
-# NexoDeck — Seguridad (Security & Privacy by Design)
+# BrepoDeck — Seguridad (Security & Privacy by Design)
 
 ## 1. Activos y adversarios
 | Activo | Amenaza |
